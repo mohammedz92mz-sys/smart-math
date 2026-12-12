@@ -22,7 +22,7 @@ button,.btn{font:600 16px "IBM Plex Sans Arabic",sans-serif;min-height:44px;bord
 <script>
 /* SMART MATH على GitHub: يتصل الموقع بخادم Google Apps Script لجلب البيانات والمنتدى والرسائل.
    ضع هنا رابط النشر (Web app URL) الذي ينتهي بـ /exec */
-window.SMART_API='';
+window.SMART_API='https://script.google.com/macros/s/AKfycbwMO8IvZUwod7jUv94S68nlZnMQ0N_JA14cOtJfmTGkvq_OJu4Okz6p7lMdbm0VKqN6/exec';
 (function(){
  function runner(ok,fail){return new Proxy({},{get:function(_,k){
   if(k==='withSuccessHandler')return function(f){return runner(f,fail)};
