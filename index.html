@@ -293,7 +293,44 @@ main,header,footer{position:relative;z-index:1}.top{z-index:5}
 <h3 class="alt" id="actlist">كل الفعاليات</h3>
 <div class="agrid" id="agrid"></div>
 </div></section>
+<style>
+.bonus{padding-block:22px 0}
+.bcard{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:linear-gradient(120deg,#08525a,#0d7680 55%,#14918f);color:#fff;border-radius:18px;padding:18px 20px;box-shadow:0 12px 30px #0a3d4233}
+.bcard .pl{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:#ffd1dd;color:#7a1435;font:800 26px "Noto Kufi Arabic",sans-serif;direction:ltr;box-shadow:0 0 0 6px #ffd1dd33}
+.bcard .tx{flex:1 1 240px}
+.bcard .k{display:inline-block;font:700 13px "IBM Plex Sans Arabic",sans-serif;background:#ffffff26;border:1px solid #ffffff44;border-radius:999px;padding:2px 10px;margin-bottom:6px}
+.bcard h2{font-size:clamp(20px,2.8vw,26px);margin:0}
+.bcard p{margin:6px 0 0;opacity:.9;font-size:15px}
+.qc .done{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:12px;border:2px dashed #d4a72c;background:light-dark(#fff8e6,#2a2412);color:light-dark(#7a5a00,#ffd98a);font:700 15.5px "IBM Plex Sans Arabic",sans-serif;cursor:pointer}
+.qc .done:hover{background:light-dark(#fff1c9,#3a3018)}
+.qc .done.ok{border-style:solid;border-color:#0d7680;background:light-dark(#e3f3f4,#12363a);color:var(--teal2);cursor:default}
+#bonusDlg{position:fixed;inset:0;z-index:40;display:none;place-items:center;background:#0b1f22b3;backdrop-filter:blur(3px);padding:16px}
+#bonusDlg.on{display:grid}
+.bbox{width:min(420px,100%);background:var(--card);color:var(--ink);border-radius:18px;padding:20px;box-shadow:0 20px 60px #0007;display:grid;gap:12px}
+.bbox h3{font-size:20px;margin:0}.bbox .qn{color:var(--teal2);font-weight:600;font-size:15px}
+.bbox label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.bbox input,.bbox select{font:16px "IBM Plex Sans Arabic",sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.bbox .row{display:flex;gap:10px;flex-wrap:wrap}.bbox .row>*{flex:1 1 140px}
+.bbox .go{background:#d4a72c;color:#3a2a00;border:0}.bbox .no{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.bbox .st{min-height:1.4em;font-size:15px;color:#b8325c}
+.bbox .win{text-align:center;display:grid;gap:8px;padding:6px 0}
+.bbox .win b{font:800 46px/1 "Noto Kufi Arabic",sans-serif;color:#d4a72c;direction:ltr}
+.bbox .win p{margin:0;font-size:19px;font-weight:700}
+.bbox [hidden]{display:none!important}
+</style>
+<section class="bonus" id="bonus"><div class="w"><div class="bcard"><div class="pl" aria-hidden="true">+1</div><div class="tx"><span class="k">مهمة</span><h2>حلّ سؤالًا واحصل على بونس <bdi dir="ltr">+1</bdi></h2><p>حلّ أي سؤال في دفترك، ثم اضغط «أنجزت السؤال» تحته واكتب اسمك، فتُسجَّل لك علامة <bdi dir="ltr">+1</bdi>.</p></div></div></div></section>
 <div id="sections"></div>
+<div id="bonusDlg" role="dialog" aria-modal="true" aria-labelledby="bT"><form class="bbox" id="bonusForm" novalidate>
+<div id="bAsk"><h3 id="bT">أنجزت السؤال</h3><div class="qn" id="bQ"></div></div>
+<div id="bFields" style="display:grid;gap:12px">
+<label>اسمك الكامل<input id="bName" autocomplete="name" maxlength="60" required></label>
+<label>الصف<select id="bClass"><option>1204</option><option>1104</option><option>1105</option><option>صف آخر</option></select></label>
+<input id="bWeb" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+<div class="st" id="bSt" role="status"></div>
+<div class="row"><button class="go" type="submit" id="bGo">إرسال</button><button class="no" type="button" id="bNo">إلغاء</button></div>
+</div>
+<div class="win" id="bWin" hidden><b>+1</b><p>لقد حصلت على علامة <bdi dir="ltr">+1</bdi>، تهانينا! 🎉</p><span style="color:var(--mut);font-size:14px">سُجّلت علامتك عند المعلم.</span><button class="no" type="button" id="bClose">إغلاق</button></div>
+</form></div>
 
 <style>
 .ask{position:relative;overflow:hidden;color:light-dark(#0a3d42,#eef3f2);padding-block:56px;background:radial-gradient(900px 520px at 85% 10%,light-dark(#ffffffcc,#ffffff10) 0,transparent 60%),radial-gradient(700px 500px at 5% 100%,light-dark(#ffd9e4,#3a2029) 0,transparent 60%),linear-gradient(100deg,light-dark(#bfe6e5,#12363a),light-dark(#d6f0ee,#16424a) 45%,light-dark(#e9f7f5,#1b4d52))}
@@ -571,9 +608,12 @@ const AWAVES=['M0 70C60 68 100 60 130 40S180 8 220 2','M0 8C60 10 100 20 130 40S
 function renderActs(){const L=aSorted();$('#agrid').innerHTML=L.map((a,i)=>`<article class="acard"><div class="top2"><svg viewBox="0 0 220 78" preserveAspectRatio="none" aria-hidden="true"><path d="${AWAVES[i%3]}" fill="none" stroke="#ffd1dd" stroke-width="2.5" opacity=".7"/><path d="${AWAVES[(i+1)%3]}" fill="none" stroke="#fff" stroke-width="1.5" opacity=".35"/></svg><span class="num">${i+1}</span></div><div class="bd">${a.tag?`<span class="tg">${esc(a.tag)}</span>`:''}<h4>${esc(a.t)}</h4>${a.d?`<p>${esc(a.d)}</p>`:''}${/^https:\/{2}/.test(a.u)?`<a href="${esc(a.u)}" target="_blank" rel="noopener">افتح الفعالية<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg></a>`:''}</div></article>`).join('')||'<p class="fx">لا توجد فعاليات بعد.</p>';$('#actCount').textContent=L.length?('عدد الفعاليات: '+L.length):''}
 let DATA=Q.map((q,i)=>({...q,id:'b'+i,o:i}));
 const bySec=id=>DATA.filter(q=>q.sec===id).sort((a,b)=>(a.o??0)-(b.o??0));
+const BONUS_KEY='sm_bonus_done';
+const bonusDone=()=>{try{return JSON.parse(localStorage.getItem(BONUS_KEY)||'[]')}catch(_){return []}};
+const bonusBtn=q=>bonusDone().includes(q)?`<button type="button" class="done ok" disabled>✓ سُجّل لك <bdi dir="ltr">+1</bdi></button>`:`<button type="button" class="done" data-bq="${esc(q)}">✋ أنجزت السؤال · <bdi dir="ltr">+1</bdi></button>`;
 function renderQ(){
  if(!$('#sections').children.length){$('#sections').innerHTML=SECS.map(S=>`<section class="sec" id="${S.id}"><div class="w"><div class="sechead"><h2>${S.name}</h2><span class="m">${S.sym}</span>${ANI[S.id]}</div><p>${S.desc}</p><div class="cards" id="cards-${S.id}"></div></div></section>`).join('');lens(document)}
- SECS.forEach(S=>{$('#cards-'+S.id).innerHTML=bySec(S.id).map(q=>`<article class="qc"><h3>${esc(q.t)}</h3><div class="fx">على نمط بجروت 472</div>${box(q.q,'q','ملف السؤال','يفتح في درايف')}${box(q.g,'g','ملف الإرشاد والحلول','تلميحات + حل كامل')}</article>`).join('')||'<p class="fx">لا توجد أسئلة بعد.</p>'});
+ SECS.forEach(S=>{$('#cards-'+S.id).innerHTML=bySec(S.id).map(q=>`<article class="qc"><h3>${esc(q.t)}</h3><div class="fx">على نمط بجروت 472</div>${box(q.q,'q','ملف السؤال','يفتح في درايف')}${box(q.g,'g','ملف الإرشاد والحلول','تلميحات + حل كامل')}${bonusBtn(S.name+' - '+q.t)}</article>`).join('')||'<p class="fx">لا توجد أسئلة بعد.</p>'});
  const cur=$('#fQ').value;
  $('#fQ').innerHTML='<option>سؤال عام</option>'+SECS.map(S=>`<optgroup label="${S.name}">${bySec(S.id).map(q=>`<option>${S.name} - ${esc(q.t)}</option>`).join('')}</optgroup>`).join('');
  if(cur)$('#fQ').value=cur;
@@ -697,6 +737,21 @@ function analyze(fn,x0,x1){
 addEventListener('scroll',()=>bar.classList.toggle('small',scrollY>40),{passive:true});
 const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}})},{rootMargin:'-45% 0px -50% 0px'});
 ['exp','ln','grow','laws','act','ask','links'].forEach(id=>{const el=document.getElementById(id);if(el)io.observe(el)});}
+
+{const dlg=$('#bonusDlg'),st=$('#bSt'),go=$('#bGo');let cur='';
+ const open=q=>{cur=q;$('#bQ').textContent=q;st.textContent='';$('#bFields').hidden=false;$('#bAsk').hidden=false;$('#bWin').hidden=true;go.disabled=false;go.textContent='إرسال';try{const n=localStorage.getItem('sm_name');if(n&&!$('#bName').value)$('#bName').value=n;const c=localStorage.getItem('sm_class');if(c)$('#bClass').value=c}catch(_){}dlg.classList.add('on');$('#bName').focus()};
+ const shut=()=>dlg.classList.remove('on');
+ $('#sections').addEventListener('click',e=>{const b=e.target.closest('button.done[data-bq]');if(b)open(b.getAttribute('data-bq'))});
+ $('#bNo').addEventListener('click',shut);$('#bClose').addEventListener('click',shut);
+ dlg.addEventListener('click',e=>{if(e.target===dlg)shut()});addEventListener('keydown',e=>{if(e.key==='Escape'&&dlg.classList.contains('on'))shut()});
+ $('#bonusForm').addEventListener('submit',e=>{e.preventDefault();const n=$('#bName').value.trim(),c=$('#bClass').value;
+  if(n.length<2){st.textContent='اكتب اسمك أولاً.';return}
+  go.disabled=true;go.textContent='جارٍ الإرسال…';st.textContent='';
+  const fail=t=>{st.textContent=t||'لم يتم الإرسال. جرّب مرة أخرى بعد قليل.';go.disabled=false;go.textContent='إرسال'};
+  try{google.script.run.withSuccessHandler(r=>{if(r&&r.ok){try{localStorage.setItem('sm_name',n);localStorage.setItem('sm_class',c);const d=bonusDone();if(!d.includes(cur)){d.push(cur);localStorage.setItem(BONUS_KEY,JSON.stringify(d))}}catch(_){}
+    $('#bFields').hidden=true;$('#bAsk').hidden=true;$('#bWin').hidden=false;$('#bClose').focus();renderQ()}else fail(r&&r.error)}).withFailureHandler(()=>fail()).submitBonus({n:n,c:c,q:cur,w:$('#bWeb').value})}catch(_){fail()}
+ });
+}
 
 }
 </script>
