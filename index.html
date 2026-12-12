@@ -294,43 +294,90 @@ main,header,footer{position:relative;z-index:1}.top{z-index:5}
 <div class="agrid" id="agrid"></div>
 </div></section>
 <style>
-.bonus{padding-block:22px 0}
-.bcard{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:linear-gradient(120deg,#08525a,#0d7680 55%,#14918f);color:#fff;border-radius:18px;padding:18px 20px;box-shadow:0 12px 30px #0a3d4233}
-.bcard .pl{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:#ffd1dd;color:#7a1435;font:800 26px "Noto Kufi Arabic",sans-serif;direction:ltr;box-shadow:0 0 0 6px #ffd1dd33}
-.bcard .tx{flex:1 1 240px}
-.bcard .k{display:inline-block;font:700 13px "IBM Plex Sans Arabic",sans-serif;background:#ffffff26;border:1px solid #ffffff44;border-radius:999px;padding:2px 10px;margin-bottom:6px}
-.bcard h2{font-size:clamp(20px,2.8vw,26px);margin:0}
-.bcard p{margin:6px 0 0;opacity:.9;font-size:15px}
-.qc .done{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:12px;border:2px dashed #d4a72c;background:light-dark(#fff8e6,#2a2412);color:light-dark(#7a5a00,#ffd98a);font:700 15.5px "IBM Plex Sans Arabic",sans-serif;cursor:pointer}
-.qc .done:hover{background:light-dark(#fff1c9,#3a3018)}
-.qc .done.ok{border-style:solid;border-color:#0d7680;background:light-dark(#e3f3f4,#12363a);color:var(--teal2);cursor:default}
-#bonusDlg{position:fixed;inset:0;z-index:40;display:none;place-items:center;background:#0b1f22b3;backdrop-filter:blur(3px);padding:16px}
+.bonus{padding-block:26px 4px}
+.bcard{position:relative;overflow:hidden;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px;color:#fff;border-radius:22px;padding:20px 22px;background:radial-gradient(420px 220px at 12% 0%,#ffffff26,transparent 70%),linear-gradient(115deg,#073f45,#0d7680 50%,#14918f);box-shadow:0 16px 38px #0a3d4240,inset 0 0 0 1px #ffffff22}
+.bcard::before{content:"";position:absolute;inset:-2px;background:linear-gradient(110deg,transparent 35%,#ffffff2e 50%,transparent 65%);transform:translateX(-120%);pointer-events:none}
+.bcard .bg{position:absolute;inset:0;pointer-events:none;opacity:.18;font:italic 700 22px "Times New Roman",serif;direction:ltr}
+.bcard .bg i{position:absolute;font-style:normal}
+.medal{position:relative;width:78px;height:78px;flex:none}
+.medal svg{width:100%;height:100%;filter:drop-shadow(0 6px 14px #0006)}
+.bcard .tx{position:relative}
+.bcard .k{display:inline-flex;align-items:center;gap:6px;font:700 12.5px "IBM Plex Sans Arabic",sans-serif;background:#ffd1dd;color:#7a1435;border-radius:999px;padding:3px 11px;margin-bottom:7px}
+.bcard .k i{width:7px;height:7px;border-radius:50%;background:#990f3d;font-style:normal}
+.bcard h2{font:700 clamp(28px,4.2vw,40px)/1.2 "Arabic Typesetting","Amiri",serif;margin:0}
+.bcard h2 bdi{display:inline-block;font:800 .62em/1 "Noto Kufi Arabic",sans-serif;color:#3a2a00;background:linear-gradient(135deg,#ffe08a,#d4a72c);border-radius:.4em;padding:.16em .36em .1em;vertical-align:.18em;box-shadow:0 4px 12px #d4a72c66}
+.bcard p{margin:6px 0 0;opacity:.92;font-size:15px}
+.bsteps{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.bsteps span{font-size:13px;background:#ffffff1f;border:1px solid #ffffff33;border-radius:999px;padding:3px 10px}
+.bsteps b{color:#ffe08a;margin-inline-end:4px}
+.wallet{position:relative;text-align:center;background:#ffffff1a;border:1px solid #ffffff38;border-radius:16px;padding:10px 14px;min-width:96px}
+.wallet small{display:block;font-size:12px;opacity:.85}
+.wallet b{display:block;font:800 30px/1.1 "Noto Kufi Arabic",sans-serif;color:#ffe08a;direction:ltr}
+@media(max-width:640px){.bcard{grid-template-columns:auto minmax(0,1fr)}.wallet{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;text-align:start}.wallet b{font-size:24px}.medal{width:62px;height:62px}}
+.qc .done{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:9px;min-height:50px;border-radius:12px;border:0;background:linear-gradient(135deg,#ffe9a8,#e9bf45 60%,#d4a72c);color:#3a2a00;font:700 15.5px "IBM Plex Sans Arabic",sans-serif;cursor:pointer;box-shadow:0 4px 0 #a9831c,0 8px 18px #d4a72c40;transition:transform .15s,box-shadow .15s}
+.qc .done::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#ffffff8c 50%,transparent 70%);transform:translateX(-130%)}
+.qc .done:hover{transform:translateY(-1px)}.qc .done:active{transform:translateY(3px);box-shadow:0 1px 0 #a9831c}
+.qc .done .pt{font:800 13px "Noto Kufi Arabic",sans-serif;background:#3a2a00;color:#ffe08a;border-radius:999px;padding:2px 8px;direction:ltr}
+.qc .done.ok{background:light-dark(#e3f3f4,#12363a);color:var(--teal2);box-shadow:inset 0 0 0 2px #0d768055;cursor:default}
+.qc .done.ok::after{display:none}.qc .done.ok:hover{transform:none}
+#bonusDlg{position:fixed;inset:0;z-index:40;display:none;place-items:center;background:#06181bcc;backdrop-filter:blur(4px);padding:16px}
 #bonusDlg.on{display:grid}
-.bbox{width:min(420px,100%);background:var(--card);color:var(--ink);border-radius:18px;padding:20px;box-shadow:0 20px 60px #0007;display:grid;gap:12px}
-.bbox h3{font-size:20px;margin:0}.bbox .qn{color:var(--teal2);font-weight:600;font-size:15px}
-.bbox label{display:grid;gap:4px;font-weight:600;font-size:15px}
-.bbox input,.bbox select{font:16px "IBM Plex Sans Arabic",sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
-.bbox .row{display:flex;gap:10px;flex-wrap:wrap}.bbox .row>*{flex:1 1 140px}
-.bbox .go{background:#d4a72c;color:#3a2a00;border:0}.bbox .no{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
-.bbox .st{min-height:1.4em;font-size:15px;color:#b8325c}
-.bbox .win{text-align:center;display:grid;gap:8px;padding:6px 0}
-.bbox .win b{font:800 46px/1 "Noto Kufi Arabic",sans-serif;color:#d4a72c;direction:ltr}
-.bbox .win p{margin:0;font-size:19px;font-weight:700}
+.bbox{position:relative;width:min(430px,100%);background:var(--card);color:var(--ink);border-radius:22px;overflow:hidden;box-shadow:0 24px 70px #0008}
+.bhead{position:relative;padding:22px 20px 16px;background:linear-gradient(120deg,#073f45,#0d7680 60%,#14918f);color:#fff;text-align:center}
+.bhead .medal{width:64px;height:64px;margin:0 auto 6px}
+.bhead h3{font:700 26px/1.2 "Arabic Typesetting","Amiri",serif;margin:0}
+.bhead .qn{display:inline-block;margin-top:8px;font-size:13.5px;background:#ffffff1f;border:1px solid #ffffff33;border-radius:999px;padding:3px 12px}
+.bbody{padding:18px 20px 20px;display:grid;gap:12px}
+.bbody label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.bbody input,.bbody select{font:16px "IBM Plex Sans Arabic",sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:46px}
+.bbody input:focus,.bbody select:focus{border-color:#d4a72c;outline:none;box-shadow:0 0 0 3px #d4a72c33}
+.bbody .hint{font-size:13px;color:var(--mut);margin:-4px 0 0}
+.bbody .row{display:flex;gap:10px;flex-wrap:wrap}.bbody .row>*{flex:1 1 140px}
+.bbody .go{background:linear-gradient(135deg,#ffe9a8,#d4a72c);color:#3a2a00;border:0;font-weight:700;box-shadow:0 3px 0 #a9831c}
+.bbody .no{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.bbody .st{min-height:1.3em;font-size:14.5px;color:#b8325c;text-align:center}
+.win{padding:26px 20px 22px;text-align:center;display:grid;gap:10px;justify-items:center}
+.win .big{position:relative;width:132px;height:132px;display:grid;place-items:center}
+.win .big svg{position:absolute;inset:0;width:100%;height:100%}
+.win .big b{position:relative;font:800 46px/1 "Noto Kufi Arabic",sans-serif;color:#3a2a00;direction:ltr}
+.win h4{margin:0;font:700 30px/1.25 "Arabic Typesetting","Amiri",serif}
+.win p{margin:0;color:var(--mut);font-size:15px}
+.win .tot{font-size:14px;background:light-dark(#fff8e6,#2a2412);color:light-dark(#7a5a00,#ffd98a);border-radius:999px;padding:4px 12px}
+.win .no{background:var(--teal);color:#fff;border:0;padding:0 26px;margin-top:4px}
+#confetti{position:fixed;inset:0;z-index:41;pointer-events:none}
 .bbox [hidden]{display:none!important}
+@media (prefers-reduced-motion:no-preference){
+.bcard::before{animation:bshine 5s ease-in-out 1s infinite}@keyframes bshine{0%,60%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.bcard .bg i{animation:tfl var(--d) ease-in-out infinite alternate}
+.medal .ray{transform-origin:50% 50%;animation:spin 14s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.qc .done:not(.ok)::after{animation:bshine 3.6s ease-in-out infinite}
+#bonusDlg.on .bbox{animation:pop .35s cubic-bezier(.2,.9,.3,1.3)}@keyframes pop{from{transform:scale(.85) translateY(14px);opacity:0}}
+.win:not([hidden]) .big{animation:pop .6s cubic-bezier(.2,.9,.3,1.5)}
+.win:not([hidden]) .big .ring{stroke-dasharray:380;stroke-dashoffset:380;animation:ring 1s .15s ease forwards}@keyframes ring{to{stroke-dashoffset:0}}
+.wallet b.bump{animation:bump .6s ease}@keyframes bump{40%{transform:scale(1.35)}}
+}
 </style>
-<section class="bonus" id="bonus"><div class="w"><div class="bcard"><div class="pl" aria-hidden="true">+1</div><div class="tx"><span class="k">مهمة</span><h2>حلّ سؤالًا واحصل على بونس <bdi dir="ltr">+1</bdi></h2><p>حلّ أي سؤال في دفترك، ثم اضغط «أنجزت السؤال» تحته واكتب اسمك، فتُسجَّل لك علامة <bdi dir="ltr">+1</bdi>.</p></div></div></div></section>
+<section class="bonus" id="bonus"><div class="w"><div class="bcard"><div class="bg" aria-hidden="true"><i style="left:38%;top:10%;--d:6s">+1</i><i style="left:62%;top:62%;--d:7s">★</i><i style="left:50%;top:22%;--d:8s">✓</i><i style="left:72%;top:14%;--d:6.5s">+1</i><i style="left:30%;top:70%;--d:7.5s">★</i></div>
+<div class="medal"><svg viewBox="0 0 80 80" aria-hidden="true"><g class="ray" opacity=".55"><path d="M40 40 L77.8 36.0 L77.8 44.0Z" fill="#ffe08a"/><path d="M40 40 L74.7 55.5 L70.7 62.3Z" fill="#ffe08a"/><path d="M40 40 L62.3 70.7 L55.5 74.7Z" fill="#ffe08a"/><path d="M40 40 L44.0 77.8 L36.0 77.8Z" fill="#ffe08a"/><path d="M40 40 L24.5 74.7 L17.7 70.7Z" fill="#ffe08a"/><path d="M40 40 L9.3 62.3 L5.3 55.5Z" fill="#ffe08a"/><path d="M40 40 L2.2 44.0 L2.2 36.0Z" fill="#ffe08a"/><path d="M40 40 L5.3 24.5 L9.3 17.7Z" fill="#ffe08a"/><path d="M40 40 L17.7 9.3 L24.5 5.3Z" fill="#ffe08a"/><path d="M40 40 L36.0 2.2 L44.0 2.2Z" fill="#ffe08a"/><path d="M40 40 L55.5 5.3 L62.3 9.3Z" fill="#ffe08a"/><path d="M40 40 L70.7 17.7 L74.7 24.5Z" fill="#ffe08a"/></g><circle cx="40" cy="40" r="26" fill="url(#mg)" stroke="#fff3c4" stroke-width="2"/><circle cx="40" cy="40" r="20" fill="none" stroke="#a9831c" stroke-opacity=".45" stroke-dasharray="2 3"/><text x="40" y="47" text-anchor="middle" font-family="Noto Kufi Arabic,sans-serif" font-weight="800" font-size="19" fill="#3a2a00">+1</text><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".55" stop-color="#e9bf45"/><stop offset="1" stop-color="#b8891c"/></linearGradient></defs></svg></div>
+<div class="tx"><span class="k"><i></i>مهمة اليوم</span><h2>حلّ سؤالًا واكسب بونس<bdi dir="ltr">+1</bdi></h2><p>كل سؤال تنجزه في دفترك يرفع علامتك.</p>
+<div class="bsteps"><span><b>١</b>حلّ السؤال في الدفتر</span><span><b>٢</b>اضغط «أنجزت السؤال»</span><span><b>٣</b>اكتب اسمك واحصل على <bdi dir="ltr">+1</bdi></span></div></div>
+<div class="wallet" aria-live="polite"><small>رصيدك من البونس</small><b id="bTotal">+0</b></div>
+</div></div></section>
 <div id="sections"></div>
 <div id="bonusDlg" role="dialog" aria-modal="true" aria-labelledby="bT"><form class="bbox" id="bonusForm" novalidate>
-<div id="bAsk"><h3 id="bT">أنجزت السؤال</h3><div class="qn" id="bQ"></div></div>
-<div id="bFields" style="display:grid;gap:12px">
-<label>اسمك الكامل<input id="bName" autocomplete="name" maxlength="60" required></label>
+<div id="bAsk"><div class="bhead"><div class="medal"><svg viewBox="0 0 80 80" aria-hidden="true"><g class="ray" opacity=".55"><path d="M40 40 L77.8 36.0 L77.8 44.0Z" fill="#ffe08a"/><path d="M40 40 L74.7 55.5 L70.7 62.3Z" fill="#ffe08a"/><path d="M40 40 L62.3 70.7 L55.5 74.7Z" fill="#ffe08a"/><path d="M40 40 L44.0 77.8 L36.0 77.8Z" fill="#ffe08a"/><path d="M40 40 L24.5 74.7 L17.7 70.7Z" fill="#ffe08a"/><path d="M40 40 L9.3 62.3 L5.3 55.5Z" fill="#ffe08a"/><path d="M40 40 L2.2 44.0 L2.2 36.0Z" fill="#ffe08a"/><path d="M40 40 L5.3 24.5 L9.3 17.7Z" fill="#ffe08a"/><path d="M40 40 L17.7 9.3 L24.5 5.3Z" fill="#ffe08a"/><path d="M40 40 L36.0 2.2 L44.0 2.2Z" fill="#ffe08a"/><path d="M40 40 L55.5 5.3 L62.3 9.3Z" fill="#ffe08a"/><path d="M40 40 L70.7 17.7 L74.7 24.5Z" fill="#ffe08a"/></g><circle cx="40" cy="40" r="26" fill="url(#mg2)" stroke="#fff3c4" stroke-width="2"/><circle cx="40" cy="40" r="20" fill="none" stroke="#a9831c" stroke-opacity=".45" stroke-dasharray="2 3"/><text x="40" y="47" text-anchor="middle" font-family="Noto Kufi Arabic,sans-serif" font-weight="800" font-size="19" fill="#3a2a00">+1</text><defs><linearGradient id="mg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".55" stop-color="#e9bf45"/><stop offset="1" stop-color="#b8891c"/></linearGradient></defs></svg></div><h3 id="bT">أحسنت! أنجزت السؤال</h3><span class="qn" id="bQ"></span></div>
+<div class="bbody">
+<label>اسمك الكامل<input id="bName" autocomplete="name" maxlength="60" placeholder="الاسم الأول واسم العائلة" required></label>
 <label>الصف<select id="bClass"><option>1204</option><option>1104</option><option>1105</option><option>صف آخر</option></select></label>
+<p class="hint">اكتب اسمك كما هو في قائمة الصف حتى تصل العلامة إليك.</p>
 <input id="bWeb" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
 <div class="st" id="bSt" role="status"></div>
-<div class="row"><button class="go" type="submit" id="bGo">إرسال</button><button class="no" type="button" id="bNo">إلغاء</button></div>
-</div>
-<div class="win" id="bWin" hidden><b>+1</b><p>لقد حصلت على علامة <bdi dir="ltr">+1</bdi>، تهانينا! 🎉</p><span style="color:var(--mut);font-size:14px">سُجّلت علامتك عند المعلم.</span><button class="no" type="button" id="bClose">إغلاق</button></div>
-</form></div>
+<div class="row"><button class="go" type="submit" id="bGo">احصل على <bdi dir="ltr">+1</bdi></button><button class="no" type="button" id="bNo">إلغاء</button></div>
+</div></div>
+<div class="win" id="bWin" hidden><div class="big"><svg viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="58" fill="#fff8e6" stroke="#f3dfa0" stroke-width="2"/><circle class="ring" cx="66" cy="66" r="60" fill="none" stroke="#d4a72c" stroke-width="5" stroke-linecap="round" transform="rotate(-90 66 66)"/><circle cx="66" cy="66" r="44" fill="url(#wg)"/><defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".6" stop-color="#e9bf45"/><stop offset="1" stop-color="#c49a26"/></linearGradient></defs></svg><b>+1</b></div>
+<h4 id="bWinT">تهانينا!</h4><p>لقد حصلت على علامة <bdi dir="ltr">+1</bdi>، وسُجّلت عند المعلم.</p><span class="tot" id="bWinTot"></span>
+<button class="no" type="button" id="bClose">متابعة</button></div>
+</form></div><canvas id="confetti" aria-hidden="true"></canvas>
 
 <style>
 .ask{position:relative;overflow:hidden;color:light-dark(#0a3d42,#eef3f2);padding-block:56px;background:radial-gradient(900px 520px at 85% 10%,light-dark(#ffffffcc,#ffffff10) 0,transparent 60%),radial-gradient(700px 500px at 5% 100%,light-dark(#ffd9e4,#3a2029) 0,transparent 60%),linear-gradient(100deg,light-dark(#bfe6e5,#12363a),light-dark(#d6f0ee,#16424a) 45%,light-dark(#e9f7f5,#1b4d52))}
@@ -610,7 +657,7 @@ let DATA=Q.map((q,i)=>({...q,id:'b'+i,o:i}));
 const bySec=id=>DATA.filter(q=>q.sec===id).sort((a,b)=>(a.o??0)-(b.o??0));
 const BONUS_KEY='sm_bonus_done';
 const bonusDone=()=>{try{return JSON.parse(localStorage.getItem(BONUS_KEY)||'[]')}catch(_){return []}};
-const bonusBtn=q=>bonusDone().includes(q)?`<button type="button" class="done ok" disabled>✓ سُجّل لك <bdi dir="ltr">+1</bdi></button>`:`<button type="button" class="done" data-bq="${esc(q)}">✋ أنجزت السؤال · <bdi dir="ltr">+1</bdi></button>`;
+const bonusBtn=q=>bonusDone().includes(q)?`<button type="button" class="done ok" disabled>✓ أنجزته وحصلت على <bdi dir="ltr">+1</bdi></button>`:`<button type="button" class="done" data-bq="${esc(q)}">🏅 أنجزت السؤال <span class="pt">+1</span></button>`;
 function renderQ(){
  if(!$('#sections').children.length){$('#sections').innerHTML=SECS.map(S=>`<section class="sec" id="${S.id}"><div class="w"><div class="sechead"><h2>${S.name}</h2><span class="m">${S.sym}</span>${ANI[S.id]}</div><p>${S.desc}</p><div class="cards" id="cards-${S.id}"></div></div></section>`).join('');lens(document)}
  SECS.forEach(S=>{$('#cards-'+S.id).innerHTML=bySec(S.id).map(q=>`<article class="qc"><h3>${esc(q.t)}</h3><div class="fx">على نمط بجروت 472</div>${box(q.q,'q','ملف السؤال','يفتح في درايف')}${box(q.g,'g','ملف الإرشاد والحلول','تلميحات + حل كامل')}${bonusBtn(S.name+' - '+q.t)}</article>`).join('')||'<p class="fx">لا توجد أسئلة بعد.</p>'});
@@ -738,18 +785,23 @@ addEventListener('scroll',()=>bar.classList.toggle('small',scrollY>40),{passive:
 const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}})},{rootMargin:'-45% 0px -50% 0px'});
 ['exp','ln','grow','laws','act','ask','links'].forEach(id=>{const el=document.getElementById(id);if(el)io.observe(el)});}
 
-{const dlg=$('#bonusDlg'),st=$('#bSt'),go=$('#bGo');let cur='';
- const open=q=>{cur=q;$('#bQ').textContent=q;st.textContent='';$('#bFields').hidden=false;$('#bAsk').hidden=false;$('#bWin').hidden=true;go.disabled=false;go.textContent='إرسال';try{const n=localStorage.getItem('sm_name');if(n&&!$('#bName').value)$('#bName').value=n;const c=localStorage.getItem('sm_class');if(c)$('#bClass').value=c}catch(_){}dlg.classList.add('on');$('#bName').focus()};
+{const dlg=$('#bonusDlg'),st=$('#bSt'),go=$('#bGo'),GO=go.innerHTML;let cur='';
+ const total=()=>{const t=$('#bTotal'),n=bonusDone().length;if(t)t.textContent='+'+n;return n};total();
+ const confetti=()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cv=$('#confetti'),x=cv.getContext('2d'),W=cv.width=innerWidth,H=cv.height=innerHeight,C=['#d4a72c','#ffe08a','#0d7680','#14918f','#990f3d','#ffd1dd'];
+  const P=Array.from({length:150},()=>({x:W/2,y:H*.42,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:Math.random()*6+4,c:C[Math.random()*C.length|0],a:Math.random()*6,s:(Math.random()-.5)*.3}));let f=0;
+  (function tick(){x.clearRect(0,0,W,H);P.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.s;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});if(++f<150)requestAnimationFrame(tick);else x.clearRect(0,0,W,H)})()};
+ const open=q=>{cur=q;$('#bQ').textContent=q;st.textContent='';$('#bAsk').hidden=false;$('#bWin').hidden=true;go.disabled=false;go.innerHTML=GO;try{const n=localStorage.getItem('sm_name');if(n&&!$('#bName').value)$('#bName').value=n;const c=localStorage.getItem('sm_class');if(c)$('#bClass').value=c}catch(_){}dlg.classList.add('on');$('#bName').focus()};
  const shut=()=>dlg.classList.remove('on');
  $('#sections').addEventListener('click',e=>{const b=e.target.closest('button.done[data-bq]');if(b)open(b.getAttribute('data-bq'))});
  $('#bNo').addEventListener('click',shut);$('#bClose').addEventListener('click',shut);
  dlg.addEventListener('click',e=>{if(e.target===dlg)shut()});addEventListener('keydown',e=>{if(e.key==='Escape'&&dlg.classList.contains('on'))shut()});
- $('#bonusForm').addEventListener('submit',e=>{e.preventDefault();const n=$('#bName').value.trim(),c=$('#bClass').value;
-  if(n.length<2){st.textContent='اكتب اسمك أولاً.';return}
-  go.disabled=true;go.textContent='جارٍ الإرسال…';st.textContent='';
-  const fail=t=>{st.textContent=t||'لم يتم الإرسال. جرّب مرة أخرى بعد قليل.';go.disabled=false;go.textContent='إرسال'};
+ $('#bonusForm').addEventListener('submit',e=>{e.preventDefault();const n=$('#bName').value.trim().replace(/\s+/g,' '),c=$('#bClass').value;
+  if(n.length<2){st.textContent='اكتب اسمك أولاً.';$('#bName').focus();return}
+  go.disabled=true;go.textContent='جارٍ التسجيل…';st.textContent='';
+  const fail=t=>{st.textContent=t||'لم يتم الإرسال. جرّب مرة أخرى بعد قليل.';go.disabled=false;go.innerHTML=GO};
   try{google.script.run.withSuccessHandler(r=>{if(r&&r.ok){try{localStorage.setItem('sm_name',n);localStorage.setItem('sm_class',c);const d=bonusDone();if(!d.includes(cur)){d.push(cur);localStorage.setItem(BONUS_KEY,JSON.stringify(d))}}catch(_){}
-    $('#bFields').hidden=true;$('#bAsk').hidden=true;$('#bWin').hidden=false;$('#bClose').focus();renderQ()}else fail(r&&r.error)}).withFailureHandler(()=>fail()).submitBonus({n:n,c:c,q:cur,w:$('#bWeb').value})}catch(_){fail()}
+    const t=total();$('#bWinT').textContent='تهانينا يا '+n.split(' ')[0]+'!';$('#bWinTot').textContent='رصيدك الآن: +'+t;$('#bAsk').hidden=true;$('#bWin').hidden=false;$('#bClose').focus();confetti();
+    const tb=$('#bTotal');if(tb){tb.classList.remove('bump');void tb.offsetWidth;tb.classList.add('bump')}renderQ()}else fail(r&&r.error)}).withFailureHandler(()=>fail()).submitBonus({n:n,c:c,q:cur,w:$('#bWeb').value})}catch(_){fail()}
  });
 }
 
