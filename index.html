@@ -629,6 +629,18 @@ $('#copyBtn').addEventListener('click',async()=>{
 
 home();hero();floaters();lens(document);route();
 addEventListener('hashchange',route);
+/* لوحة التحكم: جدول Google Sheets. يقرأ الموقع الأسئلة والفعاليات من الجدول، وإن تعذّر ذلك تبقى القوائم المكتوبة أعلاه */
+{const SHEET='1RRHRQpEz301QzDCBKvp8d9GwrOwmKl1Dekfg3Qmq2Ik';
+ const csv=t=>{const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
+  if(f!==''||row.length){row.push(f);rows.push(row)}return rows};
+ const get=async tab=>{const r=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET}/gviz/tq?tqx=out:csv&headers=1&sheet=${tab}&t=${Date.now()}`);if(!r.ok)throw new Error(r.status);return csv(await r.text()).slice(1).map(a=>a.map(s=>String(s||'').trim()))};
+ const secId=n=>{n=n.replace(/\s+/g,' ');const S=SECS.find(S=>S.name===n||S.id===n);return S?S.id:(/أس/.test(n)?'exp':/لوغ|ln/i.test(n)?'ln':/تزايد|تضاؤل/.test(n)?'grow':'')};
+ const url=u=>/^https:\/\//.test(u)?u:'';
+ get('questions').then(rows=>{const L=rows.map(([s,t,q,g])=>({sec:secId(s||''),t,q:url(q||''),g:url(g||'')})).filter(r=>r.sec&&r.t);if(L.length){DATA=L.map((r,i)=>({...r,id:'s'+i,o:i}));renderQ()}}).catch(()=>{});
+ get('activities').then(rows=>{const L=rows.map(([t,tag,d,u])=>({t,tag:tag||'',d:d||'',u:url(u||'')})).filter(r=>r.t);if(L.length){ADATA=L.map((r,i)=>({...r,id:'s'+i,o:i}));renderActs()}}).catch(()=>{});
+}
 {let db=null,ed=null,busy=false,loaded=false;const col='activities',m=t=>{$('#actMsg').textContent=t},isUrl=u=>/^https:\/\//.test(u);
  document.querySelectorAll('.admtabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.admtabs button').forEach(x=>{x.setAttribute('aria-selected',x===b);$('#'+x.dataset.tab).hidden=x!==b})}));
  function list(){$('#actAdmList').innerHTML=aSorted().map((a,i,arr)=>`<div class="arow"><div><b>${esc(a.t)}</b><small>${a.tag?esc(a.tag)+' · ':''}<span class="${isUrl(a.u)?'ok':'no'}">${isUrl(a.u)?'✓ رابط':'✗ بدون رابط'}</span></small></div><div class="acts"><button type="button" data-a="up" data-id="${esc(a.id)}" ${i?'':'disabled'} aria-label="تحريك للأعلى">▲</button><button type="button" data-a="down" data-id="${esc(a.id)}" ${i<arr.length-1?'':'disabled'} aria-label="تحريك للأسفل">▼</button><button type="button" data-a="edit" data-id="${esc(a.id)}">تعديل</button><button type="button" class="del" data-a="del" data-id="${esc(a.id)}">حذف</button></div></div>`).join('')||'<p class="fx">لا توجد فعاليات.</p>'}
