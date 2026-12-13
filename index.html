@@ -138,6 +138,7 @@ main,header,footer{position:relative;z-index:1}.top{z-index:5}
 .heroplot svg{width:100%;height:auto;display:block}
 @media(max-width:780px){.hero .w{grid-template-columns:minmax(0,1fr)}}
 </style>
+<section class="honor" id="honor" hidden><div class="w"><div class="hcard" id="honorCard"></div></div></section>
 <section class="hero"><div class="w">
 <div>
 <div class="ht"><span class="kick"><i></i>أسئلة نموذجية مع إرشاد وحل كامل</span>
@@ -400,7 +401,6 @@ main,header,footer{position:relative;z-index:1}.top{z-index:5}
 .hcrit summary::-webkit-details-marker{display:none}.hcrit ol{margin:8px auto 0;max-width:420px;padding-inline-start:22px;color:var(--ink);font-size:14px;line-height:1.9}
 @media(max-width:620px){.hpod{grid-template-columns:1fr}.hw.r1{order:1}.hw.r2{order:2}.hw.r3{order:3}}
 </style>
-<section class="honor" id="honor" hidden><div class="w"><div class="hcard" id="honorCard"></div></div></section>
 <section class="bonus" id="bonus"><div class="w"><div class="bcard"><div class="bg" aria-hidden="true"><i style="left:38%;top:10%;--d:6s">+1</i><i style="left:62%;top:62%;--d:7s">★</i><i style="left:50%;top:22%;--d:8s">✓</i><i style="left:72%;top:14%;--d:6.5s">+1</i><i style="left:30%;top:70%;--d:7.5s">★</i></div>
 <div class="medal"><svg viewBox="0 0 80 80" aria-hidden="true"><g class="ray" opacity=".55"><path d="M40 40 L77.8 36.0 L77.8 44.0Z" fill="#ffe08a"/><path d="M40 40 L74.7 55.5 L70.7 62.3Z" fill="#ffe08a"/><path d="M40 40 L62.3 70.7 L55.5 74.7Z" fill="#ffe08a"/><path d="M40 40 L44.0 77.8 L36.0 77.8Z" fill="#ffe08a"/><path d="M40 40 L24.5 74.7 L17.7 70.7Z" fill="#ffe08a"/><path d="M40 40 L9.3 62.3 L5.3 55.5Z" fill="#ffe08a"/><path d="M40 40 L2.2 44.0 L2.2 36.0Z" fill="#ffe08a"/><path d="M40 40 L5.3 24.5 L9.3 17.7Z" fill="#ffe08a"/><path d="M40 40 L17.7 9.3 L24.5 5.3Z" fill="#ffe08a"/><path d="M40 40 L36.0 2.2 L44.0 2.2Z" fill="#ffe08a"/><path d="M40 40 L55.5 5.3 L62.3 9.3Z" fill="#ffe08a"/><path d="M40 40 L70.7 17.7 L74.7 24.5Z" fill="#ffe08a"/></g><circle cx="40" cy="40" r="26" fill="url(#mg)" stroke="#fff3c4" stroke-width="2"/><circle cx="40" cy="40" r="20" fill="none" stroke="#a9831c" stroke-opacity=".45" stroke-dasharray="2 3"/><text x="40" y="47" text-anchor="middle" font-family="Noto Kufi Arabic,sans-serif" font-weight="800" font-size="19" fill="#3a2a00">+1</text><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".55" stop-color="#e9bf45"/><stop offset="1" stop-color="#b8891c"/></linearGradient></defs></svg></div>
 <div class="tx"><span class="k"><i></i>مهمة اليوم</span><h2>حلّ سؤالًا واكسب بونس<bdi dir="ltr">+1</bdi></h2><p>كل سؤال تنجزه في دفترك يرفع علامتك.</p>
@@ -759,7 +759,7 @@ addEventListener('hashchange',route);
 try{google.script.run.withSuccessHandler(s=>{if(!s)return;up(document.getElementById('vTotal'),s.total);up(document.getElementById('vToday'),s.today)}).withFailureHandler(()=>{}).getStats()}catch(_){}}
 function renderHonor(h){const sec=$('#honor');if(!sec)return;if(!h||!h.winners||!h.winners.length){sec.hidden=true;return}
  const ic={1:'👑',2:'🥈',3:'🥉'};
- const w=h.winners.map(x=>`<div class="hw r${x.rank}"><span class="md" aria-hidden="true">${ic[x.rank]||'🏅'}</span><br><span class="bd">${esc(x.badge)}</span><b class="nm">${esc(x.name)}</b>${x.why?`<span class="wy">${esc(x.why)}</span>`:''}</div>`).join('');
+ const w=h.winners.map(x=>`<div class="hw r${x.rank}"><span class="md" aria-hidden="true">${ic[x.rank]||'🏅'}</span><br><span class="bd">${esc(x.badge)}</span><b class="nm">${esc(String(x.name).split(' ')[0])}</b>${x.why?`<span class="wy">${esc(x.why)}</span>`:''}</div>`).join('');
  const n=Number(h.participantsCount)||0;
  $('#honorCard').innerHTML=`<h2>👑 لوحة الشرف — ملكة التحدّي</h2><p class="hsub">${esc(h.title)}</p><div class="hpod">${w}</div><div class="hfoot">${n?`✨ شارك في هذا التحدّي: <b>${n}</b> طالبة — كل التقدير لجميع المشاركات (+1 بونس للجميع)`:'✨ كل التقدير لجميع المشاركات (+1 بونس للجميع)'}<details class="hcrit"><summary>معايير اختيار ملكة التحدّي</summary><ol><li>صحة الحل والخطوات السليمة</li><li>الترتيب والوضوح</li><li>الاعتماد على النفس</li><li>الحلّ الشخصي بدون ذكاء اصطناعي</li></ol></details></div>`;sec.hidden=false}
 {const loadData=()=>{try{google.script.run.withSuccessHandler(d=>{if(!d)return;if(d.now)window.SM_OFF=Number(d.now)-Date.now();if(d.q&&d.q.length){DATA=d.q.map((r,i)=>({id:'s'+i,sec:String(r.sec),t:String(r.t),q:String(r.q||''),g:String(r.g||''),op:Number(r.op||0),cl:Number(r.cl||0),st:String(r.st||''),o:i}));renderQ()}try{renderAnn(d.ann||[])}catch(_){}try{renderCd(d.cd||[])}catch(_){}try{renderHonor(d.honorBoard)}catch(_){}if(d.a&&d.a.length){ADATA=d.a.map((r,i)=>({id:'t'+i,t:String(r.t),tag:String(r.tag||''),d:String(r.d||''),u:String(r.u||''),o:i}));renderActs()}}).withFailureHandler(()=>{}).getDataV2()}catch(_){}};window.SM_RELOAD=loadData;loadData()}
