@@ -335,7 +335,7 @@ main,header,footer{position:relative;z-index:1}.top{z-index:5}
 .qc .done:hover{transform:translateY(-1px)}.qc .done:active{transform:translateY(3px);box-shadow:0 1px 0 #a9831c}
 .qc .done .pt{font:800 13px "Noto Kufi Arabic",sans-serif;background:#3a2a00;color:#ffe08a;border-radius:999px;padding:2px 8px;direction:ltr}
 .qc .done.ok{background:light-dark(#e3f3f4,#12363a);color:var(--teal2);box-shadow:inset 0 0 0 2px #0d768055;cursor:default}
-.qc .done.ok::after{display:none}.qc .done.ok:hover{transform:none}
+.qc .done.two{margin-top:9px;background:light-dark(#fff,#1c2a30);color:var(--teal2);box-shadow:inset 0 0 0 2px #0d768088}.qc .done.two::after{display:none}.qc .done.ok::after{display:none}.qc .done.ok:hover{transform:none}
 #bonusDlg{position:fixed;inset:0;z-index:40;display:none;place-items:center;background:#06181bcc;backdrop-filter:blur(4px);padding:16px}
 #bonusDlg.on{display:flex;align-items:flex-start;justify-content:center;overflow-y:auto}
 #bonusDlg .bbox{margin:auto 0}
@@ -683,7 +683,9 @@ let DATA=Q.map((q,i)=>({...q,id:'b'+i,o:i}));
 const bySec=id=>DATA.filter(q=>q.sec===id).sort((a,b)=>((b.op?1:0)-(a.op?1:0))||((a.o??0)-(b.o??0)));
 const BONUS_KEY='sm_bonus_done';
 const bonusDone=()=>{try{return JSON.parse(localStorage.getItem(BONUS_KEY)||'[]')}catch(_){return []}};
-const bonusBtn=q=>bonusDone().includes(q)?`<button type="button" class="done ok" disabled>✓ أنجزته وحصلت على <bdi dir="ltr">+1</bdi></button>`:`<button type="button" class="done" data-bq="${esc(q)}">🏅 أنجزت السؤال <span class="pt">+1</span></button>`;
+const CNT_KEY='sm_bonus_cnt';
+const bonusCnt=q=>{try{return +(JSON.parse(localStorage.getItem(CNT_KEY)||'{}')[q]||0)}catch(_){return 0}};
+const bonusBtn=(q,two)=>bonusDone().includes(q)&&!(two&&bonusCnt(q)<2)?`<button type="button" class="done ok" disabled>✓ أنجزته وحصلت على <bdi dir="ltr">+1</bdi></button>`:`<button type="button" class="done" data-bq="${esc(q)}">🏅 أنجزت السؤال <span class="pt">+1</span></button>`;
 const smNow=()=>Date.now()+(window.SM_OFF||0);
 const hm=ms=>new Intl.DateTimeFormat('ar',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Jerusalem'}).format(new Date(ms));
 const dur=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':':'')+String(m).padStart(h?2:1,'0')+':'+String(x).padStart(2,'0')};
@@ -692,7 +694,7 @@ function chalCard(S,q){const st=chalState(q),name=S.name+' - '+q.t,win=`من ${h
  const head=`<div class="chtop"><span class="chb">⏱️ تحدّي اليوم</span><span class="chw">${win}</span></div><h3>${esc(q.t)} <small>· تحدٍّ بوقت محدد</small></h3>`;
  let body='';
  if(st==='soon')body=`<div class="chlock"><span class="ic">🔒</span><b>يفتح التحدّي بعد</b><span class="clk" data-to="${q.op}" dir="ltr">${dur(q.op-smNow())}</span><small>السؤال يظهر هنا الساعة ${hm(q.op)}</small></div>`;
- else if(st==='live')body=`<div class="chlive"><div class="chrow"><b>⏳ يُغلق بعد</b><span class="clk" data-to="${q.cl}" dir="ltr">${dur(q.cl-smNow())}</span></div><div class="chbar"><i data-a="${q.op}" data-b="${q.cl}" style="width:${Math.max(0,Math.min(100,(q.cl-smNow())/(q.cl-q.op)*100))}%"></i></div></div>${q.q?box(q.q,'q','ملف السؤال','بلا إرشاد ولا حلول'):`<div class="box off">جارٍ فتح السؤال…<small>لحظة</small></div>`}<p class="chnote">حلّ وحدك بدون إرشاد، ثم أرسل صورة حلّك قبل الساعة ${hm(q.cl)}.</p>${bonusBtn(name)}`;
+ else if(st==='live')body=`<div class="chlive"><div class="chrow"><b>⏳ يُغلق بعد</b><span class="clk" data-to="${q.cl}" dir="ltr">${dur(q.cl-smNow())}</span></div><div class="chbar"><i data-a="${q.op}" data-b="${q.cl}" style="width:${Math.max(0,Math.min(100,(q.cl-smNow())/(q.cl-q.op)*100))}%"></i></div></div>${q.q?box(q.q,'q','ملف السؤال','بلا إرشاد ولا حلول'):`<div class="box off">جارٍ فتح السؤال…<small>لحظة</small></div>`}<p class="chnote">حلّ وحدك بدون إرشاد، ثم أرسل صورة حلّك قبل الساعة ${hm(q.cl)}.</p>${bonusBtn(name,1)}`;
  else body=`<div class="chover"><b>🏁 انتهى التحدّي</b><small>شكرًا لكل من شارك! راجع حلّك الآن.</small></div>${q.g?box(q.g,'g','ملف الإرشاد والحلول','تلميحات + حل كامل'):''}`;
  return `<article class="qc chal ${st}" data-st="${st}">${head}${body}</article>`}
 setInterval(()=>{const cards=document.querySelectorAll('.qc.chal');if(!cards.length)return;let flip=false;
@@ -851,7 +853,7 @@ const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links
   if(!img){st.textContent='أضف صورة لحلّك أولاً.';pick.focus&&pick.scrollIntoView({block:'center'});return}
   go.disabled=true;go.textContent='جارٍ رفع الصورة…';st.textContent='';
   const fail=t=>{st.textContent=t||'لم يتم الإرسال. جرّب مرة أخرى بعد قليل.';go.disabled=false;go.innerHTML=GO};
-  try{google.script.run.withSuccessHandler(r=>{if(r&&r.ok){try{localStorage.setItem('sm_name',n);localStorage.setItem('sm_class',c);const d=bonusDone();if(!d.includes(cur)){d.push(cur);localStorage.setItem(BONUS_KEY,JSON.stringify(d))}}catch(_){}
+  try{google.script.run.withSuccessHandler(r=>{if(r&&r.ok){try{localStorage.setItem('sm_name',n);localStorage.setItem('sm_class',c);const d=bonusDone();if(!d.includes(cur)){d.push(cur);localStorage.setItem(BONUS_KEY,JSON.stringify(d))}const cm=JSON.parse(localStorage.getItem(CNT_KEY)||'{}');cm[cur]=(+cm[cur]||0)+1;localStorage.setItem(CNT_KEY,JSON.stringify(cm));}catch(_){}
     const t=total();$('#bWinT').textContent='تهانينا يا '+n.split(' ')[0]+'!';$('#bWinTot').textContent='رصيدك الآن: +'+t;$('#bAsk').hidden=true;$('#bWin').hidden=false;$('#bClose').focus();confetti();
     const tb=$('#bTotal');if(tb){tb.classList.remove('bump');void tb.offsetWidth;tb.classList.add('bump')}renderQ()}else fail(r&&r.error)}).withFailureHandler(()=>fail()).submitBonus({n:n,c:c,q:cur,img:img,w:$('#bWeb').value})}catch(_){fail()}
  });

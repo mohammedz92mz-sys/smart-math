@@ -112,18 +112,22 @@ function submitBonus(d) {
     }
     const key = (name + '|' + q).toLowerCase();
     const last = sh.getLastRow();
+    let prev = 0;
     if (last > 1) {
       const rows = sh.getRange(2, 2, last - 1, 3).getDisplayValues();
-      if (rows.some(r => (String(r[0]).trim() + '|' + String(r[2]).trim()).toLowerCase() === key))
-        return {ok: false, error: 'سجّلت البونس على هذا السؤال من قبل.'};
+      prev = rows.filter(r => (String(r[0]).trim() + '|' + String(r[2]).trim()).toLowerCase() === key).length;
     }
+    // التحدّي بوقت محدد: يُسمح بصورتين (الثانية بلا نقطة إضافية). غيره: مرة واحدة.
+    if (prev >= (win ? 2 : 1))
+      return {ok: false, error: win ? 'أرسلت صورتين لهذا التحدّي بالفعل.' : 'سجّلت البونس على هذا السؤال من قبل.'};
+    const mark = prev ? 'صورة ثانية' : '+1';
     const stamp = Utilities.formatDate(new Date(), 'Asia/Jerusalem', 'yyyy-MM-dd_HH-mm');
     const blob = Utilities.newBlob(Utilities.base64Decode(m[1]), 'image/jpeg', (stamp + ' ' + name + ' - ' + q).replace(/[\\/:*?"<>|]/g, '-') + '.jpg');
     const file = DriveApp.getFolderById(BONUS_FOLDER_).createFile(blob);
-    sh.appendRow([new Date(), safe(name), safe(cls), safe(q), '+1', '']);
+    sh.appendRow([new Date(), safe(name), safe(cls), safe(q), mark, '']);
     const r = sh.getLastRow();
     sh.getRange(r, 1).setNumberFormat('yyyy-mm-dd hh:mm');
-    sh.getRange(r, 5).setNumberFormat('@').setValue('+1');
+    sh.getRange(r, 5).setNumberFormat('@').setValue(mark);
     sh.getRange(r, 6).setFormula('=HYPERLINK("' + file.getUrl() + '","📷 فتح صورة الحل")');
   } finally { lock.releaseLock(); }
   return {ok: true};
