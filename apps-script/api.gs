@@ -88,9 +88,8 @@ function submitBonus(d) {
   if (String(d.w || '')) return {ok: true};
   const clip = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n);
   const safe = v => (/^[=+\-@]/.test(v) ? "'" + v : v);
-  const name = clip(d.n, 60), cls = clip(d.c, 20), q = clip(d.q, 140), note = String(d.note == null ? '' : d.note).trim().slice(0, 500);
+  const name = clip(d.n, 60), cls = clip(d.c, 20), q = clip(d.q, 140);
   if (name.length < 2 || !q) return {ok: false, error: 'اكتب اسمك أولاً.'};
-  if (note.length < 3) return {ok: false, error: 'اكتب تعليقًا قصيرًا عن السؤال.'};
   const m = /^data:image\/jpeg;base64,([A-Za-z0-9+\/=]+)$/.exec(String(d.img || ''));
   if (!m) return {ok: false, error: 'أضف صورة لحلّك أولاً.'};
   if (m[1].length > 2000000) return {ok: false, error: 'الصورة كبيرة جدًا. جرّب صورة أخرى.'};
@@ -106,11 +105,11 @@ function submitBonus(d) {
     let sh = ss.getSheetByName(BONUS_SHEET_);
     if (!sh) {
       sh = ss.insertSheet(BONUS_SHEET_);
-      sh.appendRow(['التاريخ والوقت', 'الاسم', 'الصف', 'السؤال', 'العلامة', 'صورة الحل', 'تعليق الطالب']);
+      sh.appendRow(['التاريخ والوقت', 'الاسم', 'الصف', 'السؤال', 'العلامة', 'صورة الحل']);
       sh.setFrozenRows(1); sh.setRightToLeft(true);
+    } else if (!String(sh.getRange(1, 6).getValue())) {
+      sh.getRange(1, 6).setValue('صورة الحل');
     }
-    if (!String(sh.getRange(1, 6).getValue())) sh.getRange(1, 6).setValue('صورة الحل');
-    if (!String(sh.getRange(1, 7).getValue())) sh.getRange(1, 7).setValue('تعليق الطالب');
     const key = (name + '|' + q).toLowerCase();
     const last = sh.getLastRow();
     if (last > 1) {
@@ -121,7 +120,7 @@ function submitBonus(d) {
     const stamp = Utilities.formatDate(new Date(), 'Asia/Jerusalem', 'yyyy-MM-dd_HH-mm');
     const blob = Utilities.newBlob(Utilities.base64Decode(m[1]), 'image/jpeg', (stamp + ' ' + name + ' - ' + q).replace(/[\\/:*?"<>|]/g, '-') + '.jpg');
     const file = DriveApp.getFolderById(BONUS_FOLDER_).createFile(blob);
-    sh.appendRow([new Date(), safe(name), safe(cls), safe(q), '+1', '', safe(note)]);
+    sh.appendRow([new Date(), safe(name), safe(cls), safe(q), '+1', '']);
     const r = sh.getLastRow();
     sh.getRange(r, 1).setNumberFormat('yyyy-mm-dd hh:mm');
     sh.getRange(r, 5).setNumberFormat('@').setValue('+1');
