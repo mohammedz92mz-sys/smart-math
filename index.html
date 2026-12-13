@@ -314,6 +314,20 @@ main,header,footer{position:relative;z-index:1}.top{z-index:5}
 .wallet small{display:block;font-size:12px;opacity:.85}
 .wallet b{display:block;font:800 30px/1.1 "Noto Kufi Arabic",sans-serif;color:#ffe08a;direction:ltr}
 @media(max-width:640px){.bcard{grid-template-columns:auto minmax(0,1fr)}.wallet{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;text-align:start}.wallet b{font-size:24px}.medal{width:62px;height:62px}}
+.qc.chal{position:relative;overflow:hidden;border:2px solid #d4a72c;background:linear-gradient(160deg,light-dark(#fffbef,#221d10),var(--card) 55%);box-shadow:0 10px 26px #d4a72c2e}
+.qc.chal::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,#990f3d,#d4a72c,#0d7680)}
+.chtop{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.chb{font:700 13px "IBM Plex Sans Arabic",sans-serif;background:#990f3d;color:#fff;border-radius:999px;padding:3px 11px}
+.chw{font:700 13px "Noto Kufi Arabic",sans-serif;color:light-dark(#7a5a00,#ffd98a);background:light-dark(#fff1c9,#3a3018);border-radius:999px;padding:3px 10px}
+.qc.chal h3 small{font-size:13px;color:var(--mut);font-weight:600}
+.chlock,.chover{display:grid;justify-items:center;gap:4px;text-align:center;padding:16px 10px;border-radius:14px;background:light-dark(#f3f7f7,#152a2d);border:1px dashed var(--line)}
+.chlock .ic{font-size:30px}.chlock b,.chover b{font-size:16px}.chlock small,.chover small{color:var(--mut);font-size:13px}
+.clk{font:800 30px/1.1 "Noto Kufi Arabic",sans-serif;color:#990f3d;letter-spacing:1px}
+.chlive{display:grid;gap:8px;padding:12px;border-radius:14px;background:light-dark(#fdf1f4,#2a1a20)}
+.chrow{display:flex;align-items:center;justify-content:space-between;gap:8px}.chrow b{font-size:15px}.chlive .clk{font-size:24px}
+.chbar{height:8px;border-radius:999px;background:light-dark(#f1d4dd,#3a2029);overflow:hidden}.chbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#990f3d,#d4a72c);transition:width 1s linear;margin-inline-start:auto}
+.chnote{margin:0;font-size:13.5px;color:var(--mut)}
+@media (prefers-reduced-motion:no-preference){.qc.chal.live{animation:chpulse 2.4s ease-in-out infinite}@keyframes chpulse{50%{box-shadow:0 10px 30px #990f3d40}}.chlock .ic{animation:tfl 2s ease-in-out infinite alternate}}
 .qc .done{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:9px;min-height:50px;border-radius:12px;border:0;background:linear-gradient(135deg,#ffe9a8,#e9bf45 60%,#d4a72c);color:#3a2a00;font:700 15.5px "IBM Plex Sans Arabic",sans-serif;cursor:pointer;box-shadow:0 4px 0 #a9831c,0 8px 18px #d4a72c40;transition:transform .15s,box-shadow .15s}
 .qc .done::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#ffffff8c 50%,transparent 70%);transform:translateX(-130%)}
 .qc .done:hover{transform:translateY(-1px)}.qc .done:active{transform:translateY(3px);box-shadow:0 1px 0 #a9831c}
@@ -663,13 +677,28 @@ const aSorted=()=>[...ADATA].sort((a,b)=>(a.o??0)-(b.o??0));
 const AWAVES=['M0 70C60 68 100 60 130 40S180 8 220 2','M0 8C60 10 100 20 130 40S180 72 220 76','M0 40C30 10 60 10 90 40S150 70 180 40 220 10'];
 function renderActs(){const L=aSorted();$('#agrid').innerHTML=L.map((a,i)=>`<article class="acard"><div class="top2"><svg viewBox="0 0 220 78" preserveAspectRatio="none" aria-hidden="true"><path d="${AWAVES[i%3]}" fill="none" stroke="#ffd1dd" stroke-width="2.5" opacity=".7"/><path d="${AWAVES[(i+1)%3]}" fill="none" stroke="#fff" stroke-width="1.5" opacity=".35"/></svg><span class="num">${i+1}</span></div><div class="bd">${a.tag?`<span class="tg">${esc(a.tag)}</span>`:''}<h4>${esc(a.t)}</h4>${a.d?`<p>${esc(a.d)}</p>`:''}${/^https:\/{2}/.test(a.u)?`<a href="${esc(a.u)}" target="_blank" rel="noopener">افتح الفعالية<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg></a>`:''}</div></article>`).join('')||'<p class="fx">لا توجد فعاليات بعد.</p>';$('#actCount').textContent=L.length?('عدد الفعاليات: '+L.length):''}
 let DATA=Q.map((q,i)=>({...q,id:'b'+i,o:i}));
-const bySec=id=>DATA.filter(q=>q.sec===id).sort((a,b)=>(a.o??0)-(b.o??0));
+const bySec=id=>DATA.filter(q=>q.sec===id).sort((a,b)=>((b.op?1:0)-(a.op?1:0))||((a.o??0)-(b.o??0)));
 const BONUS_KEY='sm_bonus_done';
 const bonusDone=()=>{try{return JSON.parse(localStorage.getItem(BONUS_KEY)||'[]')}catch(_){return []}};
 const bonusBtn=q=>bonusDone().includes(q)?`<button type="button" class="done ok" disabled>✓ أنجزته وحصلت على <bdi dir="ltr">+1</bdi></button>`:`<button type="button" class="done" data-bq="${esc(q)}">🏅 أنجزت السؤال <span class="pt">+1</span></button>`;
+const smNow=()=>Date.now()+(window.SM_OFF||0);
+const hm=ms=>new Intl.DateTimeFormat('ar',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Jerusalem'}).format(new Date(ms));
+const dur=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':':'')+String(m).padStart(h?2:1,'0')+':'+String(x).padStart(2,'0')};
+const chalState=q=>{const n=smNow();return n<q.op?'soon':(n<q.cl?'live':'over')};
+function chalCard(S,q){const st=chalState(q),name=S.name+' - '+q.t,win=`${hm(q.op)} – ${hm(q.cl)}`;
+ const head=`<div class="chtop"><span class="chb">⏱️ تحدّي اليوم</span><span class="chw" dir="ltr">${win}</span></div><h3>${esc(q.t)} <small>· تحدٍّ بوقت محدد</small></h3>`;
+ let body='';
+ if(st==='soon')body=`<div class="chlock"><span class="ic">🔒</span><b>يفتح التحدّي بعد</b><span class="clk" data-to="${q.op}" dir="ltr">${dur(q.op-smNow())}</span><small>السؤال يظهر هنا الساعة ${hm(q.op)}</small></div>`;
+ else if(st==='live')body=`<div class="chlive"><div class="chrow"><b>⏳ يُغلق بعد</b><span class="clk" data-to="${q.cl}" dir="ltr">${dur(q.cl-smNow())}</span></div><div class="chbar"><i data-a="${q.op}" data-b="${q.cl}" style="width:${Math.max(0,Math.min(100,(q.cl-smNow())/(q.cl-q.op)*100))}%"></i></div></div>${q.q?box(q.q,'q','ملف السؤال','بلا إرشاد ولا حلول'):`<div class="box off">جارٍ فتح السؤال…<small>لحظة</small></div>`}<p class="chnote">حلّ وحدك بدون إرشاد، ثم أرسل صورة حلّك قبل الساعة ${hm(q.cl)}.</p>${bonusBtn(name)}`;
+ else body=`<div class="chover"><b>🏁 انتهى التحدّي</b><small>شكرًا لكل من شارك! راجع حلّك الآن.</small></div>${q.g?box(q.g,'g','ملف الإرشاد والحلول','تلميحات + حل كامل'):''}`;
+ return `<article class="qc chal ${st}" data-st="${st}">${head}${body}</article>`}
+setInterval(()=>{const cards=document.querySelectorAll('.qc.chal');if(!cards.length)return;let flip=false;
+ cards.forEach(c=>{c.querySelectorAll('.clk').forEach(k=>{const t=Number(k.dataset.to)-smNow();k.textContent=dur(t);if(t<=0)flip=true});
+  c.querySelectorAll('.chbar i').forEach(i=>{const a=Number(i.dataset.a),b=Number(i.dataset.b);i.style.width=Math.max(0,Math.min(100,(b-smNow())/(b-a)*100))+'%'})});
+ if(flip){renderQ();if(window.SM_RELOAD)setTimeout(window.SM_RELOAD,1500)}},1000);
 function renderQ(){
  if(!$('#sections').children.length){$('#sections').innerHTML=SECS.map(S=>`<section class="sec" id="${S.id}"><div class="w"><div class="sechead"><h2>${S.name}</h2><span class="m">${S.sym}</span>${ANI[S.id]}</div><p>${S.desc}</p><div class="cards" id="cards-${S.id}"></div></div></section>`).join('');lens(document)}
- SECS.forEach(S=>{$('#cards-'+S.id).innerHTML=bySec(S.id).map(q=>`<article class="qc"><h3>${esc(q.t)}</h3><div class="fx">على نمط بجروت 472</div>${box(q.q,'q','ملف السؤال','يفتح في درايف')}${box(q.g,'g','ملف الإرشاد والحلول','تلميحات + حل كامل')}${bonusBtn(S.name+' - '+q.t)}</article>`).join('')||'<p class="fx">لا توجد أسئلة بعد.</p>'});
+ SECS.forEach(S=>{$('#cards-'+S.id).innerHTML=bySec(S.id).map(q=>q.op&&q.cl?chalCard(S,q):`<article class="qc"><h3>${esc(q.t)}</h3><div class="fx">على نمط بجروت 472</div>${box(q.q,'q','ملف السؤال','يفتح في درايف')}${box(q.g,'g','ملف الإرشاد والحلول','تلميحات + حل كامل')}${bonusBtn(S.name+' - '+q.t)}</article>`).join('')||'<p class="fx">لا توجد أسئلة بعد.</p>'});
  const cur=$('#fQ').value;
  $('#fQ').innerHTML='<option>سؤال عام</option>'+SECS.map(S=>`<optgroup label="${S.name}">${bySec(S.id).map(q=>`<option>${S.name} - ${esc(q.t)}</option>`).join('')}</optgroup>`).join('');
  if(cur)$('#fQ').value=cur;
@@ -702,7 +731,7 @@ home();hero();floaters();lens(document);route();
 addEventListener('hashchange',route);
 {const fmt=n=>Number(n||0).toLocaleString('en-US');const up=(el,to)=>{if(!el)return;const t0=performance.now(),d=1200;const st=x=>{const k=Math.min(1,(x-t0)/d);el.textContent=fmt(Math.round(to*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)};
 try{google.script.run.withSuccessHandler(s=>{if(!s)return;up(document.getElementById('vTotal'),s.total);up(document.getElementById('vToday'),s.today)}).withFailureHandler(()=>{}).getStats()}catch(_){}}
-{try{google.script.run.withSuccessHandler(d=>{if(!d)return;if(d.q&&d.q.length){DATA=d.q.map((r,i)=>({id:'s'+i,sec:String(r.sec),t:String(r.t),q:String(r.q||''),g:String(r.g||''),o:i}));renderQ()}try{renderAnn(d.ann||[])}catch(_){}try{renderCd(d.cd||[])}catch(_){}if(d.a&&d.a.length){ADATA=d.a.map((r,i)=>({id:'t'+i,t:String(r.t),tag:String(r.tag||''),d:String(r.d||''),u:String(r.u||''),o:i}));renderActs()}}).withFailureHandler(()=>{}).getData()}catch(_){}}
+{const loadData=()=>{try{google.script.run.withSuccessHandler(d=>{if(!d)return;if(d.now)window.SM_OFF=Number(d.now)-Date.now();if(d.q&&d.q.length){DATA=d.q.map((r,i)=>({id:'s'+i,sec:String(r.sec),t:String(r.t),q:String(r.q||''),g:String(r.g||''),op:Number(r.op||0),cl:Number(r.cl||0),st:String(r.st||''),o:i}));renderQ()}try{renderAnn(d.ann||[])}catch(_){}try{renderCd(d.cd||[])}catch(_){}if(d.a&&d.a.length){ADATA=d.a.map((r,i)=>({id:'t'+i,t:String(r.t),tag:String(r.tag||''),d:String(r.d||''),u:String(r.u||''),o:i}));renderActs()}}).withFailureHandler(()=>{}).getDataV2()}catch(_){}};window.SM_RELOAD=loadData;loadData()}
 
 
 

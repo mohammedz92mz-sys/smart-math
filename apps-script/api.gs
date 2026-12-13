@@ -5,7 +5,8 @@
  * لا يغيّر شيئًا في الموقع الحالي على Apps Script؛ يضيف فقط طريقًا يتصل منه موقع GitHub بنفس الدوال.
  */
 const API_FNS_ = {
-  getData: getData,
+  getData: getDataV2,
+  getDataV2: getDataV2,
   getStats: getStats,
   sendQuestion: sendQuestion,
   getForum: getForum,
@@ -33,6 +34,50 @@ function doPost(e) {
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
 
+/* ================= أسئلة التحدّي بوقت محدد =================
+ * في ورقة «الأسئلة»: العمود E «يفتح» والعمود F «يغلق» بصيغة 2026-12-13 15:00 (بتوقيت القدس).
+ * قبل الفتح: يظهر السؤال مقفلًا بلا رابط. أثناء الوقت: رابط السؤال فقط. بعد الإغلاق: يظهر الإرشاد والحل.
+ */
+function chalTime_(v) {
+  if (v instanceof Date) return v.getTime();
+  const s = String(v == null ? '' : v).trim().replace('T', ' ');
+  if (!s) return 0;
+  for (const f of ['yyyy-MM-dd HH:mm', 'yyyy-MM-dd H:mm', 'dd/MM/yyyy HH:mm', 'd/M/yyyy H:mm']) {
+    try { const d = Utilities.parseDate(s, 'Asia/Jerusalem', f); if (d && !isNaN(d)) return d.getTime(); } catch (e) {}
+  }
+  return 0;
+}
+
+/** أسئلة الورقة مع أوقات التحدّي (تُخزَّن 30 ثانية). */
+function questionRows_() {
+  const c = CacheService.getScriptCache(), hit = c.get('qrows_v1');
+  if (hit) return JSON.parse(hit);
+  const clean = v => String(v == null ? '' : v).trim();
+  const rows = SpreadsheetApp.openById(SHEET_ID).getSheetByName('الأسئلة').getDataRange().getValues().slice(1)
+    .filter(r => TOPICS[clean(r[0])] && clean(r[1]))
+    .map(r => ({topic: clean(r[0]), sec: TOPICS[clean(r[0])], t: clean(r[1]), q: clean(r[2]), g: clean(r[3]), op: chalTime_(r[4]), cl: chalTime_(r[5])}));
+  try { c.put('qrows_v1', JSON.stringify(rows), 30); } catch (e) {}
+  return rows;
+}
+
+/** مثل getData، لكن يخفي روابط أسئلة التحدّي حسب الوقت، ويرسل وقت الخادم. */
+function getDataV2() {
+  const base = getData(), now = Date.now();
+  base.q = questionRows_().map(r => {
+    if (!r.op || !r.cl) return {sec: r.sec, t: r.t, q: r.q, g: r.g};
+    const st = now < r.op ? 'soon' : (now < r.cl ? 'live' : 'over');
+    return {sec: r.sec, t: r.t, op: r.op, cl: r.cl, st: st, q: st === 'live' ? r.q : '', g: st === 'over' ? r.g : ''};
+  });
+  base.now = now;
+  return base;
+}
+
+/** نافذة التحدّي لسؤال بالاسم «الموضوع - العنوان» (أو null إن لم يكن تحدّيًا). */
+function chalWindow_(q) {
+  const r = questionRows_().find(x => (x.topic + ' - ' + x.t) === q);
+  return r && r.op && r.cl ? r : null;
+}
+
 /* ================= مهمة البونس +1 ================= */
 const BONUS_SHEET_ = 'البونس';
 const BONUS_FOLDER_ = '1nngeM-FGEIcZL1ro3t9zhsVWBBfwcjF4'; // مجلد «SMART MATH - صور حلول البونس (خاص)» في درايف
@@ -50,6 +95,9 @@ function submitBonus(d) {
   if (m[1].length > 2000000) return {ok: false, error: 'الصورة كبيرة جدًا. جرّب صورة أخرى.'};
   const c = CacheService.getScriptCache(), k = 'bonus_min', n = Number(c.get(k) || 0);
   if (n >= 20) return {ok: false, error: 'طلبات كثيرة الآن. جرّب بعد دقيقة.'};
+  const win = chalWindow_(q), now = Date.now();
+  if (win && now < win.op) return {ok: false, error: 'لم يبدأ التحدّي بعد.'};
+  if (win && now >= win.cl) return {ok: false, error: 'انتهى وقت التحدّي. حاول في التحدّي القادم!'};
   c.put(k, String(n + 1), 60);
   const lock = LockService.getScriptLock(); lock.waitLock(15000);
   try {
