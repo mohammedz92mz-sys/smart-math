@@ -69,6 +69,7 @@ function getDataV2() {
     return {sec: r.sec, t: r.t, op: r.op, cl: r.cl, st: st, q: st === 'live' ? r.q : '', g: st === 'over' ? r.g : ''};
   });
   base.now = now;
+  try { base.honorBoard = honorBoard_(); } catch (e) { base.honorBoard = null; }
   return base;
 }
 
@@ -131,4 +132,32 @@ function submitBonus(d) {
     sh.getRange(r, 6).setFormula('=HYPERLINK("' + file.getUrl() + '","📷 فتح صورة الحل")');
   } finally { lock.releaseLock(); }
   return {ok: true};
+}
+
+
+/* ================= لوحة الشرف — ملكة التحدّي =================
+ * تبويب «لوحة الشرف»: عنوان التحدّي | المرتبة | اللقب | الاسم | الصف | سبب التميّز | عدد المشاركات | مفعّل (TRUE/FALSE)
+ * يُعرض أحدث تحدّي مفعّل (آخر صف مفعّل في الورقة) بأفضل 3 مراتب.
+ */
+function honorBoard_() {
+  const c = CacheService.getScriptCache(), hit = c.get('honor_v1');
+  if (hit) return JSON.parse(hit) || null;
+  const sh = SpreadsheetApp.openById(SHEET_ID).getSheetByName('لوحة الشرف');
+  let out = null;
+  if (sh && sh.getLastRow() > 1) {
+    const clean = v => String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
+    const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 8).getValues()
+      .filter(r => (r[7] === true || String(r[7]).toUpperCase() === 'TRUE') && clean(r[0]) && clean(r[3]) && Number(r[1]) >= 1 && Number(r[1]) <= 3);
+    if (rows.length) {
+      const title = clean(rows[rows.length - 1][0]);
+      const ws = rows.filter(r => clean(r[0]) === title).sort((a, b) => Number(a[1]) - Number(b[1])).slice(0, 3);
+      out = {
+        title: title,
+        participantsCount: Number(ws[0][6]) || 0,
+        winners: ws.map(r => ({rank: Number(r[1]), badge: clean(r[2]), name: clean(r[3]), why: clean(r[5])}))
+      };
+    }
+  }
+  try { c.put('honor_v1', JSON.stringify(out), 30); } catch (e) {}
+  return out;
 }

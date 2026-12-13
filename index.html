@@ -379,7 +379,28 @@ main,header,footer{position:relative;z-index:1}.top{z-index:5}
 .win:not([hidden]) .big .ring{stroke-dasharray:380;stroke-dashoffset:380;animation:ring 1s .15s ease forwards}@keyframes ring{to{stroke-dashoffset:0}}
 .wallet b.bump{animation:bump .6s ease}@keyframes bump{40%{transform:scale(1.35)}}
 }
+
+.honor{padding-block:26px 4px}.honor[hidden]{display:none}
+.hcard{border-radius:22px;padding:22px 20px 18px;background:light-dark(#fffdf6,#1a2326);box-shadow:0 0 0 1.5px light-dark(#ecd48a,#6b5a22),0 10px 30px -18px rgba(0,0,0,.35)}
+.hcard h2{margin:0;text-align:center;font-size:clamp(20px,3.6vw,27px);color:var(--ink)}
+.hcard .hsub{text-align:center;color:var(--mut);margin:4px 0 18px;font-weight:600}
+.hpod{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:12px;align-items:end}
+.hw{position:relative;text-align:center;border-radius:16px;padding:16px 10px 14px;background:light-dark(#fff,#223034);box-shadow:inset 0 0 0 2px var(--hc)}
+.hw.r1{--hc:#e0b73a;order:2;padding-block:24px 18px;background:linear-gradient(180deg,light-dark(#fff6d6,#3a3216),light-dark(#fff,#223034))}
+.hw.r2{--hc:#aab3b8;order:1}.hw.r3{--hc:#c8895a;order:3}
+.hw .md{font-size:30px;line-height:1}.hw.r1 .md{font-size:40px}
+.hw .bd{display:inline-block;margin-top:6px;font:700 13px "IBM Plex Sans Arabic",sans-serif;color:light-dark(#6a5200,#f3d77a)}
+.hw.r2 .bd{color:light-dark(#4d575c,#cfd6da)}.hw.r3 .bd{color:light-dark(#7a4a24,#e6b48c)}
+.hw .nm{display:block;margin-top:8px;font:800 clamp(16px,2.6vw,20px) "IBM Plex Sans Arabic",sans-serif;color:var(--ink)}
+.hw .cl{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.hw .wy{display:block;margin-top:8px;font-size:13px;line-height:1.6;color:var(--mut)}
+.hfoot{margin-top:16px;text-align:center;color:var(--mut);font-size:14px;line-height:1.8}
+.hfoot b{color:var(--teal2)}
+.hcrit{margin-top:8px;text-align:start}.hcrit summary{cursor:pointer;text-align:center;color:var(--teal2);font-weight:700;list-style:none}
+.hcrit summary::-webkit-details-marker{display:none}.hcrit ol{margin:8px auto 0;max-width:420px;padding-inline-start:22px;color:var(--ink);font-size:14px;line-height:1.9}
+@media(max-width:620px){.hpod{grid-template-columns:1fr}.hw.r1{order:1}.hw.r2{order:2}.hw.r3{order:3}}
 </style>
+<section class="honor" id="honor" hidden><div class="w"><div class="hcard" id="honorCard"></div></div></section>
 <section class="bonus" id="bonus"><div class="w"><div class="bcard"><div class="bg" aria-hidden="true"><i style="left:38%;top:10%;--d:6s">+1</i><i style="left:62%;top:62%;--d:7s">★</i><i style="left:50%;top:22%;--d:8s">✓</i><i style="left:72%;top:14%;--d:6.5s">+1</i><i style="left:30%;top:70%;--d:7.5s">★</i></div>
 <div class="medal"><svg viewBox="0 0 80 80" aria-hidden="true"><g class="ray" opacity=".55"><path d="M40 40 L77.8 36.0 L77.8 44.0Z" fill="#ffe08a"/><path d="M40 40 L74.7 55.5 L70.7 62.3Z" fill="#ffe08a"/><path d="M40 40 L62.3 70.7 L55.5 74.7Z" fill="#ffe08a"/><path d="M40 40 L44.0 77.8 L36.0 77.8Z" fill="#ffe08a"/><path d="M40 40 L24.5 74.7 L17.7 70.7Z" fill="#ffe08a"/><path d="M40 40 L9.3 62.3 L5.3 55.5Z" fill="#ffe08a"/><path d="M40 40 L2.2 44.0 L2.2 36.0Z" fill="#ffe08a"/><path d="M40 40 L5.3 24.5 L9.3 17.7Z" fill="#ffe08a"/><path d="M40 40 L17.7 9.3 L24.5 5.3Z" fill="#ffe08a"/><path d="M40 40 L36.0 2.2 L44.0 2.2Z" fill="#ffe08a"/><path d="M40 40 L55.5 5.3 L62.3 9.3Z" fill="#ffe08a"/><path d="M40 40 L70.7 17.7 L74.7 24.5Z" fill="#ffe08a"/></g><circle cx="40" cy="40" r="26" fill="url(#mg)" stroke="#fff3c4" stroke-width="2"/><circle cx="40" cy="40" r="20" fill="none" stroke="#a9831c" stroke-opacity=".45" stroke-dasharray="2 3"/><text x="40" y="47" text-anchor="middle" font-family="Noto Kufi Arabic,sans-serif" font-weight="800" font-size="19" fill="#3a2a00">+1</text><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".55" stop-color="#e9bf45"/><stop offset="1" stop-color="#b8891c"/></linearGradient></defs></svg></div>
 <div class="tx"><span class="k"><i></i>مهمة اليوم</span><h2>حلّ سؤالًا واكسب بونس<bdi dir="ltr">+1</bdi></h2><p>كل سؤال تنجزه في دفترك يرفع علامتك.</p>
@@ -736,7 +757,12 @@ home();hero();floaters();lens(document);route();
 addEventListener('hashchange',route);
 {const fmt=n=>Number(n||0).toLocaleString('en-US');const up=(el,to)=>{if(!el)return;const t0=performance.now(),d=1200;const st=x=>{const k=Math.min(1,(x-t0)/d);el.textContent=fmt(Math.round(to*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)};
 try{google.script.run.withSuccessHandler(s=>{if(!s)return;up(document.getElementById('vTotal'),s.total);up(document.getElementById('vToday'),s.today)}).withFailureHandler(()=>{}).getStats()}catch(_){}}
-{const loadData=()=>{try{google.script.run.withSuccessHandler(d=>{if(!d)return;if(d.now)window.SM_OFF=Number(d.now)-Date.now();if(d.q&&d.q.length){DATA=d.q.map((r,i)=>({id:'s'+i,sec:String(r.sec),t:String(r.t),q:String(r.q||''),g:String(r.g||''),op:Number(r.op||0),cl:Number(r.cl||0),st:String(r.st||''),o:i}));renderQ()}try{renderAnn(d.ann||[])}catch(_){}try{renderCd(d.cd||[])}catch(_){}if(d.a&&d.a.length){ADATA=d.a.map((r,i)=>({id:'t'+i,t:String(r.t),tag:String(r.tag||''),d:String(r.d||''),u:String(r.u||''),o:i}));renderActs()}}).withFailureHandler(()=>{}).getDataV2()}catch(_){}};window.SM_RELOAD=loadData;loadData()}
+function renderHonor(h){const sec=$('#honor');if(!sec)return;if(!h||!h.winners||!h.winners.length){sec.hidden=true;return}
+ const ic={1:'👑',2:'🥈',3:'🥉'};
+ const w=h.winners.map(x=>`<div class="hw r${x.rank}"><span class="md" aria-hidden="true">${ic[x.rank]||'🏅'}</span><br><span class="bd">${esc(x.badge)}</span><b class="nm">${esc(x.name)}</b>${x.why?`<span class="wy">${esc(x.why)}</span>`:''}</div>`).join('');
+ const n=Number(h.participantsCount)||0;
+ $('#honorCard').innerHTML=`<h2>👑 لوحة الشرف — ملكة التحدّي</h2><p class="hsub">${esc(h.title)}</p><div class="hpod">${w}</div><div class="hfoot">${n?`✨ شارك في هذا التحدّي: <b>${n}</b> طالبة — كل التقدير لجميع المشاركات (+1 بونس للجميع)`:'✨ كل التقدير لجميع المشاركات (+1 بونس للجميع)'}<details class="hcrit"><summary>معايير اختيار ملكة التحدّي</summary><ol><li>صحة الحل والخطوات السليمة</li><li>الترتيب والوضوح</li><li>الاعتماد على النفس</li><li>الحلّ الشخصي بدون ذكاء اصطناعي</li></ol></details></div>`;sec.hidden=false}
+{const loadData=()=>{try{google.script.run.withSuccessHandler(d=>{if(!d)return;if(d.now)window.SM_OFF=Number(d.now)-Date.now();if(d.q&&d.q.length){DATA=d.q.map((r,i)=>({id:'s'+i,sec:String(r.sec),t:String(r.t),q:String(r.q||''),g:String(r.g||''),op:Number(r.op||0),cl:Number(r.cl||0),st:String(r.st||''),o:i}));renderQ()}try{renderAnn(d.ann||[])}catch(_){}try{renderCd(d.cd||[])}catch(_){}try{renderHonor(d.honorBoard)}catch(_){}if(d.a&&d.a.length){ADATA=d.a.map((r,i)=>({id:'t'+i,t:String(r.t),tag:String(r.tag||''),d:String(r.d||''),u:String(r.u||''),o:i}));renderActs()}}).withFailureHandler(()=>{}).getDataV2()}catch(_){}};window.SM_RELOAD=loadData;loadData()}
 
 
 
