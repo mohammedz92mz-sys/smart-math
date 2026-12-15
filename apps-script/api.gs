@@ -35,8 +35,9 @@ function doPost(e) {
 }
 
 /* ================= أسئلة التحدّي بوقت محدد =================
- * في ورقة «الأسئلة»: العمود E «يفتح» والعمود F «يغلق» بصيغة 2026-12-13 15:00 (بتوقيت القدس).
- * قبل الفتح: يظهر السؤال مقفلًا بلا رابط. أثناء الوقت: رابط السؤال فقط. بعد الإغلاق: يظهر الإرشاد والحل.
+ * في ورقة «الأسئلة»: العمود E «يفتح» والعمود F «يغلق» بصيغة 2026-12-13 15:00 (بتوقيت القدس)،
+ * والعمود G «اسم التحدّي» (مثل: التحدي 2) يظهر على بطاقة التحدّي أعلى الموقع.
+ * قبل الفتح: يظهر السؤال مقفلًا بلا رابط. أثناء الوقت: رابط السؤال فقط. بعد الإغلاق: يصير سؤالًا عاديًا مع الإرشاد والحل.
  */
 function chalTime_(v) {
   if (v instanceof Date) return v.getTime();
@@ -50,13 +51,13 @@ function chalTime_(v) {
 
 /** أسئلة الورقة مع أوقات التحدّي (تُخزَّن 30 ثانية). */
 function questionRows_() {
-  const c = CacheService.getScriptCache(), hit = c.get('qrows_v1');
+  const c = CacheService.getScriptCache(), hit = c.get('qrows_v2');
   if (hit) return JSON.parse(hit);
   const clean = v => String(v == null ? '' : v).trim();
   const rows = SpreadsheetApp.openById(SHEET_ID).getSheetByName('الأسئلة').getDataRange().getValues().slice(1)
     .filter(r => TOPICS[clean(r[0])] && clean(r[1]))
-    .map(r => ({topic: clean(r[0]), sec: TOPICS[clean(r[0])], t: clean(r[1]), q: clean(r[2]), g: clean(r[3]), op: chalTime_(r[4]), cl: chalTime_(r[5])}));
-  try { c.put('qrows_v1', JSON.stringify(rows), 30); } catch (e) {}
+    .map(r => ({topic: clean(r[0]), sec: TOPICS[clean(r[0])], t: clean(r[1]), q: clean(r[2]), g: clean(r[3]), op: chalTime_(r[4]), cl: chalTime_(r[5]), ch: clean(r[6])}));
+  try { c.put('qrows_v2', JSON.stringify(rows), 30); } catch (e) {}
   return rows;
 }
 
@@ -66,7 +67,7 @@ function getDataV2() {
   base.q = questionRows_().map(r => {
     if (!r.op || !r.cl) return {sec: r.sec, t: r.t, q: r.q, g: r.g};
     const st = now < r.op ? 'soon' : (now < r.cl ? 'live' : 'over');
-    return {sec: r.sec, t: r.t, op: r.op, cl: r.cl, st: st, q: st === 'live' ? r.q : '', g: st === 'over' ? r.g : ''};
+    return {sec: r.sec, t: r.t, op: r.op, cl: r.cl, st: st, ch: r.ch, q: st === 'soon' ? '' : r.q, g: st === 'over' ? r.g : ''};
   });
   base.now = now;
   try { base.honorBoard = honorBoard_(); } catch (e) { base.honorBoard = null; }
@@ -89,7 +90,7 @@ function submitBonus(d) {
   if (String(d.w || '')) return {ok: true};
   const clip = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n);
   const safe = v => (/^[=+\-@]/.test(v) ? "'" + v : v);
-  const name = clip(d.n, 60), cls = clip(d.c, 20), q = clip(d.q, 140);
+  const name = clip(d.n, 60), cls = clip(d.c, 20), q = clip(d.q, 140), email = clip(d.e, 100).toLowerCase();
   if (name.length < 2 || !q) return {ok: false, error: 'اكتب اسمك أولاً.'};
   const m = /^data:image\/jpeg;base64,([A-Za-z0-9+\/=]+)$/.exec(String(d.img || ''));
   if (!m) return {ok: false, error: 'أضف صورة لحلّك أولاً.'};
@@ -99,6 +100,7 @@ function submitBonus(d) {
   const win = chalWindow_(q), now = Date.now();
   if (win && now < win.op) return {ok: false, error: 'لم يبدأ التحدّي بعد.'};
   if (win && now >= win.cl) return {ok: false, error: 'انتهى وقت التحدّي. حاول في التحدّي القادم!'};
+  if (win && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return {ok: false, error: 'اكتب إيميلك بشكل صحيح.'};
   c.put(k, String(n + 1), 60);
   const lock = LockService.getScriptLock(); lock.waitLock(15000);
   try {
@@ -108,24 +110,26 @@ function submitBonus(d) {
       sh = ss.insertSheet(BONUS_SHEET_);
       sh.appendRow(['التاريخ والوقت', 'الاسم', 'الصف', 'السؤال', 'العلامة', 'صورة الحل']);
       sh.setFrozenRows(1); sh.setRightToLeft(true);
-    } else if (!String(sh.getRange(1, 6).getValue())) {
-      sh.getRange(1, 6).setValue('صورة الحل');
     }
+    if (!String(sh.getRange(1, 6).getValue())) sh.getRange(1, 6).setValue('صورة الحل');
+    if (!String(sh.getRange(1, 7).getValue())) sh.getRange(1, 7).setValue('الإيميل');
     const key = (name + '|' + q).toLowerCase();
     const last = sh.getLastRow();
     let prev = 0;
     if (last > 1) {
-      const rows = sh.getRange(2, 2, last - 1, 3).getDisplayValues();
-      prev = rows.filter(r => (String(r[0]).trim() + '|' + String(r[2]).trim()).toLowerCase() === key).length;
+      const rows = sh.getRange(2, 2, last - 1, 6).getDisplayValues();
+      const ekey = email ? (email + '|' + q).toLowerCase() : '';
+      prev = rows.filter(r => (String(r[0]).trim() + '|' + String(r[2]).trim()).toLowerCase() === key ||
+        (ekey && (String(r[5]).trim() + '|' + String(r[2]).trim()).toLowerCase() === ekey)).length;
     }
-    // التحدّي بوقت محدد: يُسمح بصورتين (الثانية بلا نقطة إضافية). غيره: مرة واحدة.
-    if (prev >= (win ? 2 : 1))
-      return {ok: false, error: win ? 'أرسلت صورتين لهذا التحدّي بالفعل.' : 'سجّلت البونس على هذا السؤال من قبل.'};
-    const mark = prev ? 'صورة ثانية' : '+1';
+    // كل سؤال (والتحدّي أيضًا): تسليم واحد وبونس واحد فقط.
+    if (prev >= 1)
+      return {ok: false, error: win ? 'سلّمت هذا التحدّي من قبل — مسموح تسليم واحد فقط.' : 'سجّلت البونس على هذا السؤال من قبل.'};
+    const mark = '+1';
     const stamp = Utilities.formatDate(new Date(), 'Asia/Jerusalem', 'yyyy-MM-dd_HH-mm');
     const blob = Utilities.newBlob(Utilities.base64Decode(m[1]), 'image/jpeg', (stamp + ' ' + name + ' - ' + q).replace(/[\\/:*?"<>|]/g, '-') + '.jpg');
     const file = DriveApp.getFolderById(BONUS_FOLDER_).createFile(blob);
-    sh.appendRow([new Date(), safe(name), safe(cls), safe(q), mark, '']);
+    sh.appendRow([new Date(), safe(name), safe(cls), safe(q), mark, '', safe(email)]);
     const r = sh.getLastRow();
     sh.getRange(r, 1).setNumberFormat('yyyy-mm-dd hh:mm');
     sh.getRange(r, 5).setNumberFormat('@').setValue(mark);
