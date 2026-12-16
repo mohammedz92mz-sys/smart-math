@@ -39,12 +39,13 @@ window.SMART_API='https://script.google.com/macros/s/AKfycbwMO8IvZUwod7jUv94S68n
   if(k==='withFailureHandler')return function(f){return runner(ok,f)};
   return function(){var args=[].slice.call(arguments),bad=function(e){if(fail)fail(e)};
    if(!window.SMART_API){setTimeout(function(){bad(new Error('no api'))},0);return}
-   fetch(window.SMART_API,{method:'POST',body:JSON.stringify({fn:k,args:args})})
+   (k==='getDataV2'&&window.SM_PRE?(function(p){window.SM_PRE=null;return p})(window.SM_PRE):fetch(window.SMART_API,{method:'POST',body:JSON.stringify({fn:k,args:args})}))
     .then(function(r){return r.json()})
     .then(function(j){if(!j||j.ok!==true)throw new Error((j&&j.error)||'api');if(ok)ok(j.result)})
     .catch(bad)}
  }})}
- window.google={script:{get run(){return runner(null,null)}}};
+ try{window.SM_PRE=fetch(window.SMART_API,{method:'POST',body:JSON.stringify({fn:'getDataV2',args:[]})})}catch(_){}
+window.google={script:{get run(){return runner(null,null)}}};
 })();
 </script>
 </head>
@@ -763,13 +764,13 @@ $('#copyBtn').addEventListener('click',async()=>{
 home();hero();floaters();lens(document);route();
 addEventListener('hashchange',route);
 {const fmt=n=>Number(n||0).toLocaleString('en-US');const up=(el,to)=>{if(!el)return;const t0=performance.now(),d=1200;const st=x=>{const k=Math.min(1,(x-t0)/d);el.textContent=fmt(Math.round(to*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)};
-try{google.script.run.withSuccessHandler(s=>{if(!s)return;up(document.getElementById('vTotal'),s.total);up(document.getElementById('vToday'),s.today)}).withFailureHandler(()=>{}).getStats()}catch(_){}}
+setTimeout(()=>{try{google.script.run.withSuccessHandler(s=>{if(!s)return;up(document.getElementById('vTotal'),s.total);up(document.getElementById('vToday'),s.today)}).withFailureHandler(()=>{}).getStats()}catch(_){}},1500)}
 function renderHonor(h){const sec=$('#honor');if(!sec)return;if(!h||!h.winners||!h.winners.length){sec.dataset.ok='0';sec.hidden=true;return}
  const ic={1:'👑',2:'🥈',3:'🥉'};
  const w=h.winners.map(x=>`<div class="hw r${x.rank}"><span class="md" aria-hidden="true">${ic[x.rank]||'🏅'}</span><br><span class="bd">${esc(x.badge)}</span><b class="nm">${esc(String(x.name).split(' ')[0])}</b>${x.why?`<span class="wy">${esc(x.why)}</span>`:''}</div>`).join('');
  const n=Number(h.participantsCount)||0;
  $('#honorCard').innerHTML=`<h2>👑 لوحة الشرف — ملكة التحدّي</h2><p class="hsub">${esc(h.title)}</p><div class="hpod">${w}</div><div class="hfoot">${n?`✨ شارك في هذا التحدّي: <b>${n}</b> طالبة — كل التقدير لجميع المشاركات (+1 بونس للجميع)`:'✨ كل التقدير لجميع المشاركات (+1 بونس للجميع)'}<details class="hcrit"><summary>معايير اختيار ملكة التحدّي</summary><ol><li>صحة الحل والخطوات السليمة</li><li>الترتيب والوضوح</li><li>الاعتماد على النفس</li><li>الحلّ الشخصي بدون ذكاء اصطناعي</li></ol></details></div>`;sec.dataset.ok='1';syncHonor()}
-{const loadData=()=>{try{google.script.run.withSuccessHandler(d=>{if(!d)return;if(d.now)window.SM_OFF=Number(d.now)-Date.now();if(d.q&&d.q.length){DATA=d.q.map((r,i)=>({id:'s'+i,sec:String(r.sec),t:String(r.t),q:String(r.q||''),g:String(r.g||''),op:Number(r.op||0),cl:Number(r.cl||0),st:String(r.st||''),ch:String(r.ch||''),o:i}));renderQ()}try{renderAnn(d.ann||[])}catch(_){}try{renderCd(d.cd||[])}catch(_){}try{renderHonor(d.honorBoard)}catch(_){}if(d.a&&d.a.length){ADATA=d.a.map((r,i)=>({id:'t'+i,t:String(r.t),tag:String(r.tag||''),d:String(r.d||''),u:String(r.u||''),o:i}));renderActs()}}).withFailureHandler(()=>{}).getDataV2()}catch(_){}};window.SM_RELOAD=loadData;loadData()}
+{const SMK='sm_cache_v2';const apply=(d,fresh)=>{if(!d)return;if(fresh&&d.now)window.SM_OFF=Number(d.now)-Date.now();if(d.q&&d.q.length){DATA=d.q.map((r,i)=>({id:'s'+i,sec:String(r.sec),t:String(r.t),q:String(r.q||''),g:String(r.g||''),op:Number(r.op||0),cl:Number(r.cl||0),st:String(r.st||''),ch:String(r.ch||''),o:i}));renderQ()}try{renderAnn(d.ann||[])}catch(_){}try{renderCd(d.cd||[])}catch(_){}try{renderHonor(d.honorBoard)}catch(_){}if(d.a&&d.a.length){ADATA=d.a.map((r,i)=>({id:'t'+i,t:String(r.t),tag:String(r.tag||''),d:String(r.d||''),u:String(r.u||''),o:i}));renderActs()}};const loadData=()=>{try{google.script.run.withSuccessHandler(d=>{if(!d)return;try{localStorage.setItem(SMK,JSON.stringify(d))}catch(_){}apply(d,true)}).withFailureHandler(()=>{}).getDataV2()}catch(_){}};try{const c=JSON.parse(localStorage.getItem(SMK)||'null');if(c)apply(c,false)}catch(_){}window.SM_RELOAD=loadData;loadData()}
 
 
 
