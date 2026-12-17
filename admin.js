@@ -93,16 +93,17 @@ function openLogin(){
  ov.classList.add('on');
  $('#tNo',ov).onclick=close_;
  $('form',ov).onsubmit=async e=>{e.preventDefault();const b=$('#tGo',ov);b.disabled=true;
-  try{const r=await api('login',{user:$('#tU',ov).value,pass:$('#tW',ov).value});setToken(r.token);openPanel()}catch(x){toast(x.message);b.disabled=false}};
+  try{const r=await api('login',{user:$('#tU',ov).value,pass:$('#tW',ov).value});setToken(r.token);openPanel();deco()}catch(x){toast(x.message);b.disabled=false}};
 }
 const TABS=[['q','📚 الأسئلة'],['ch','⏱️ تحدي / امتحان'],['subs','📥 الحلول والتصحيح'],['miss','🔔 مين ما سلّم'],['ann','📢 الإعلانات'],['cd','⏳ العد التنازلي'],['honor','🏆 لوحة الشرف'],['forum','💬 المنتدى والرسائل'],['stats','📊 إحصائيات']];
-function openPanel(){
+function openPanel(t0){
+ if(t0)tab=t0;
  document.body.style.overflow='hidden';
  ov.innerHTML=`<div class="tP"><div class="tH"><b>لوحة المعلم</b><button id="tOut">خروج</button><button id="tX">✕ الموقع</button></div>${DEMO?'<div class="tDemo">نسخة تجربة: البيانات وهمية، ولا يُحفظ أو يُرسل أي شيء</div>':''}
  <div class="tT">${TABS.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join('')}</div><div class="tB"></div></div>`;
  ov.classList.add('on');body=$('.tB',ov);
- $('#tX',ov).onclick=close_;
- $('#tOut',ov).onclick=()=>{api('logout').catch(()=>{});setToken('');close_()};
+ $('#tX',ov).onclick=()=>{close_();RC=0;deco()};
+ $('#tOut',ov).onclick=()=>{api('logout').catch(()=>{});setToken('');close_();deco()};
  ov.querySelectorAll('.tT button').forEach(b=>b.onclick=()=>go(b.dataset.t));
  go(tab);
 }
@@ -116,8 +117,8 @@ async function go(t){tab=t;const my=++seq;
 function readFile(f){return new Promise((ok,no)=>{if(f.size>15e6)return no(new Error('الملف كبير جدًا (الحد 15MB).'));const r=new FileReader();r.onload=()=>ok({name:f.name,mime:f.type,b64:String(r.result).split(',')[1]});r.onerror=()=>no(new Error('تعذّرت قراءة الملف'));r.readAsDataURL(f)})}
 const toLocal=s=>s?String(s).replace(' ','T').slice(0,16):'';
 const fromLocal=s=>s?s.replace('T',' '):'';
-function qForm(item,isCh,done){
- const v=item?item.v.slice():['الدالة الأسية','','','','','','','',''];
+function qForm(item,isCh,done,topic){
+ const v=item?item.v.slice():[topic||'الدالة الأسية','','','','','','','',''];
  const cls=(v[7]||'').split(/[,،\s]+/).filter(Boolean);
  const e=el(`<div class="tC"><h4>${item?'تعديل':isCh?'تحدي أو امتحان تجريبي جديد':'سؤال جديد'}</h4>
  <label>الموضوع<select id="a">${TOPICS.map(t=>`<option ${t==v[0]?'selected':''}>${t}</option>`).join('')}</select></label>
@@ -267,11 +268,84 @@ const V={
   f.appendChild(el(`<div class="tC"><h4>👀 الزيارات باليوم</h4>${bars(d.visits)}</div>`));
   f.appendChild(el(`<div class="tC"><h4>✅ أكثر أسئلة انحلت</h4>${bars(d.top)}</div>`));}
 };
+
+/* ---------- أزرار المعلم داخل الموقع (تظهر فقط عند تسجيل الدخول) ---------- */
+const INL=`
+.tCtl{position:absolute;top:6px;left:6px;z-index:6;display:flex;gap:4px;direction:ltr}
+.tCtl button{width:30px;height:30px;border:0;border-radius:9px;background:rgba(255,255,255,.92);color:#24434d;font-size:15px;line-height:1;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25);padding:0;opacity:.85}
+.tCtl button:hover{opacity:1;transform:scale(1.08)}
+.tAddRow{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:2px}
+.tAdd{border:2px dashed #8e1b45;background:rgba(142,27,69,.06);color:#8e1b45;border-radius:14px;padding:11px 16px;font:700 14px/1 "IBM Plex Sans Arabic",system-ui,sans-serif;cursor:pointer}
+.tAdd.s{border-color:#0b5c64;color:#0b5c64;background:rgba(11,92,100,.06)}
+.tAdd:hover{background:rgba(142,27,69,.14)}
+.tEdit{position:absolute;z-index:6;left:8px;top:8px;display:flex;gap:4px;direction:ltr}
+.tEdit button{height:28px;border:0;border-radius:9px;background:rgba(255,255,255,.92);color:#24434d;font:600 12px/1 "IBM Plex Sans Arabic",system-ui,sans-serif;cursor:pointer;padding:0 9px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+`;
+let RC=0,RT=0,deT=0,obs;
+const SEC_=()=>(typeof SECS!=='undefined'?SECS:[]);
+async function rowsFresh(){if(RC&&Date.now()-RT<20000)return RC;RC=await api('qList');RT=Date.now();return RC}
+function modal(title,node,after){
+ document.body.style.overflow='hidden';
+ ov.innerHTML=`<div class="tP"><div class="tH"><b>${esc(title)}</b><button id="tX3">✕ إغلاق</button></div><div class="tB"></div></div>`;
+ ov.classList.add('on');body=$('.tB',ov);body.appendChild(node);
+ $('#tX3',ov).onclick=()=>{close_()};
+}
+function refreshSite(){RC=0;close_();try{window.SM_RELOAD&&window.SM_RELOAD()}catch(_){}setTimeout(deco,600)}
+function openForm(item,isCh,topic){modal(item?'تعديل':isCh?'تحدي أو امتحان جديد':'سؤال جديد',qForm(item,isCh,()=>{refreshSite()},topic))}
+function ctl(r){
+ const hid=String(r.v[8]).toUpperCase()=='TRUE',isCh=!!r.v[4];
+ const c=el(`<div class="tCtl"><button data-a="e" title="تعديل">✏️</button><button data-a="h" title="${hid?'إظهار':'إخفاء عن الطلاب'}">${hid?'🙈':'👁'}</button><button data-a="d" title="حذف">🗑</button></div>`);
+ c.onclick=e=>e.stopPropagation();
+ $('[data-a=e]',c).onclick=()=>openForm(r,isCh);
+ act($('[data-a=h]',c),async()=>{const v=r.v.slice();v[8]=hid?'':'TRUE';await api('qSave',{row:r.row,expect:r.v[1],v});toast(hid?'صار ظاهرًا للطلاب':'أُخفي عن الطلاب (يمكن إظهاره من لوحة المعلم ← الأسئلة)');RC=0;try{window.SM_RELOAD&&window.SM_RELOAD()}catch(_){}setTimeout(deco,600)});
+ act($('[data-a=d]',c),async()=>{
+  if(!confirm('حذف «'+r.v[1]+'» نهائيًا؟'))return;
+  if(!confirm('تأكيد أخير: لا يمكن التراجع عن حذف «'+r.v[1]+'».'))return;
+  await api('qDelete',{row:r.row,expect:r.v[1]});toast('تم الحذف');RC=0;try{window.SM_RELOAD&&window.SM_RELOAD()}catch(_){}setTimeout(deco,600)});
+ return c;
+}
+function clean(){document.querySelectorAll('.tCtl,.tAddRow,.tEdit').forEach(n=>n.remove())}
+async function deco(){
+ if(obs)obs.disconnect();
+ try{
+  clean();
+  if(!token){return}
+  let rows;try{rows=await rowsFresh()}catch(_){return}
+  if(!token)return;
+  const byKey={};rows.forEach(r=>{byKey[r.v[0].trim()+'|'+r.v[1].trim()]=r});
+  const lay=(card,r)=>{if(!card||!r)return;if(getComputedStyle(card).position==='static')card.style.position='relative';card.appendChild(ctl(r))};
+  const top=[];
+  SEC_().forEach(S=>{
+   const all=bySec(S.id),rest=all.filter(q=>!chalTop(q));
+   all.filter(q=>chalTop(q)).forEach(q=>top.push([S,q]));
+   const box=document.getElementById('cards-'+S.id);if(!box)return;
+   const cards=[...box.children].filter(n=>n.tagName==='ARTICLE');
+   if(cards.length===rest.length)cards.forEach((c,i)=>lay(c,byKey[S.name+'|'+rest[i].t]));
+   const hidden=rows.filter(r=>r.v[0].trim()===S.name&&String(r.v[8]).toUpperCase()=='TRUE').length;
+   const bar=el(`<div class="tAddRow"><button class="tAdd" data-k="q">＋ إضافة سؤال في «${esc(S.name)}»</button><button class="tAdd s" data-k="c">⏱️ ＋ تحدي أو امتحان</button>${hidden?`<button class="tAdd s" data-k="v">👁 المخفية (${hidden})</button>`:''}</div>`);
+   $('[data-k=q]',bar).onclick=()=>openForm(null,false,S.name);
+   $('[data-k=c]',bar).onclick=()=>openForm(null,true,S.name);
+   const v=$('[data-k=v]',bar);if(v)v.onclick=()=>openPanel('q');
+   box.appendChild(bar);
+  });
+  const tc=document.getElementById('chalTopCard');
+  if(tc){const cards=[...tc.children].filter(n=>n.tagName==='ARTICLE');if(cards.length===top.length)cards.forEach((c,i)=>lay(c,byKey[top[i][0].name+'|'+top[i][1].t]))}
+  const ab=document.getElementById('annBar');
+  if(ab){ab.style.position='relative';const e=el('<div class="tEdit"><button>✏️ الإعلانات</button></div>');e.onclick=()=>openPanel('ann');ab.appendChild(e)}
+  const cd=document.getElementById('countdown');
+  if(cd){if(getComputedStyle(cd).position==='static')cd.style.position='relative';const e=el('<div class="tEdit"><button>✏️ العد التنازلي</button></div>');e.onclick=()=>openPanel('cd');cd.appendChild(e)}
+ }finally{
+  if(!obs)obs=new MutationObserver(()=>{if(!token)return;clearTimeout(deT);deT=setTimeout(deco,400)});
+  const ids=['sections','chalTopCard'].concat(SEC_().map(S=>'cards-'+S.id));
+  ids.forEach(i=>{const n=document.getElementById(i);n&&obs.observe(n,{childList:true})});
+ }
+}
 document.addEventListener('DOMContentLoaded',()=>{
- const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+ const st=document.createElement('style');st.textContent=css+INL;document.head.appendChild(st);
  ov=document.createElement('div');ov.id='tOv';document.body.appendChild(ov);
  const b=el('<button id="tBtn" type="button" aria-label="دخول المعلم">🔐</button>');
  b.onclick=()=>token?openPanel():openLogin();
  document.body.appendChild(b);
+ if(token)setTimeout(deco,1200);
 });
 })();
