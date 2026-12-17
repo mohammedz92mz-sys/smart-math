@@ -57,7 +57,7 @@ const css=`
 .tH{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#0b5c64;color:#fff;padding-top:calc(10px + env(safe-area-inset-top,0px))}
 .tH b{flex:1;font-size:16px}
 .tH button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:10px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
-.tT{display:flex;gap:6px;overflow-x:auto;padding:10px 10px 4px;scrollbar-width:none}
+.tT{display:flex;flex-wrap:wrap;gap:6px;padding:10px 10px 4px}
 .tT button{flex:none;border:0;border-radius:999px;padding:8px 14px;background:#fff;color:#33505a;font:600 13px/1 inherit;cursor:pointer}
 .tT button.on{background:#8e1b45;color:#fff}
 .tB{flex:1;overflow-y:auto;padding:10px 12px 40px;display:flex;flex-direction:column;gap:10px}
