@@ -282,7 +282,8 @@ const INL=`
 .tEdit button{height:28px;border:0;border-radius:9px;background:rgba(255,255,255,.92);color:#24434d;font:600 12px/1 "IBM Plex Sans Arabic",system-ui,sans-serif;cursor:pointer;padding:0 9px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 `;
 let RC=0,RT=0,deT=0,obs;
-const SEC_=()=>(typeof SECS!=='undefined'?SECS:[]);
+const SX=()=>window.SM_X||{secs:()=>[],bySec:()=>[],chalTop:()=>false};
+const SEC_=()=>SX().secs();
 async function rowsFresh(){if(RC&&Date.now()-RT<20000)return RC;RC=await api('qList');RT=Date.now();return RC}
 function modal(title,node,after){
  document.body.style.overflow='hidden';
@@ -316,8 +317,8 @@ async function deco(){
   const lay=(card,r)=>{if(!card||!r)return;if(getComputedStyle(card).position==='static')card.style.position='relative';card.appendChild(ctl(r))};
   const top=[];
   SEC_().forEach(S=>{
-   const all=bySec(S.id),rest=all.filter(q=>!chalTop(q));
-   all.filter(q=>chalTop(q)).forEach(q=>top.push([S,q]));
+   const all=SX().bySec(S.id),rest=all.filter(q=>!SX().chalTop(q));
+   all.filter(q=>SX().chalTop(q)).forEach(q=>top.push([S,q]));
    const box=document.getElementById('cards-'+S.id);if(!box)return;
    const cards=[...box.children].filter(n=>n.tagName==='ARTICLE');
    if(cards.length===rest.length)cards.forEach((c,i)=>lay(c,byKey[S.name+'|'+rest[i].t]));
