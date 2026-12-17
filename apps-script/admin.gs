@@ -56,10 +56,11 @@ function admLogin_(d) {
   const u = p.getProperty('TEACHER_USER'), w = p.getProperty('TEACHER_PASS');
   if (!u || !w) throw new Error('لم يُضبط اسم المستخدم وكلمة المرور في Script properties بعد.');
   const fails = Number(c.get('adm_fails') || 0);
-  if (fails >= 8) throw new Error('محاولات كثيرة. جرّب بعد 15 دقيقة.');
+  if (fails >= 60) throw new Error('محاولات كثيرة جدًا. جرّب بعد 15 دقيقة.');
   const h = s => Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(s), Utilities.Charset.UTF_8));
   if (h(String(d.user || '').trim()) !== h(u.trim()) || h(d.pass || '') !== h(w)) {
     c.put('adm_fails', String(fails + 1), 900);
+    Utilities.sleep(Math.min(fails * 400, 4000)); // تأخير تصاعدي بدل القفل الكامل
     throw new Error('اسم المستخدم أو كلمة المرور غير صحيحة.');
   }
   const t = Utilities.getUuid() + Utilities.getUuid();
@@ -220,6 +221,14 @@ function admin_(d) {
   }
 }
 
+Object.setPrototypeOf(API_FNS_, null); // لا يُقبل constructor/__proto__
 API_FNS_.admin = admin_;
 API_FNS_.getDataV2 = getDataV3_;
 API_FNS_.getData = getDataV3_;
+
+/* شغّلها مرة واحدة من المحرر لمنح الصلاحيات (واجهة خارجية، درايف، إيميل) */
+function admAuthorize() {
+  UrlFetchApp.fetch('https://www.google.com', {muteHttpExceptions: true});
+  DriveApp.getRootFolder();
+  MailApp.getRemainingDailyQuota();
+}
