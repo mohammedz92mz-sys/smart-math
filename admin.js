@@ -47,7 +47,7 @@ async function api(op,d){
 }
 
 const css=`
-#tBtn{position:absolute;left:10px;top:calc(8px + env(safe-area-inset-top,0px));z-index:9990;display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(7,60,66,.82);color:#fff;font:600 11.5px/1 "IBM Plex Sans Arabic","Noto Kufi Arabic",sans-serif;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,.2)}
+#tBtn{position:absolute;left:10px;top:calc(8px + env(safe-area-inset-top,0px));z-index:9990;display:flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border-radius:50%;font-size:15px!important;border:1px solid rgba(255,255,255,.35);background:rgba(7,60,66,.82);color:#fff;font:600 11.5px/1 "IBM Plex Sans Arabic","Noto Kufi Arabic",sans-serif;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,.2)}
 #tOv{position:fixed;inset:0;z-index:10000;display:none;background:rgba(6,20,30,.55);direction:rtl;font:15px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;color:#17303a}
 #tOv.on{display:flex;align-items:center;justify-content:center}
 #tOv *{box-sizing:border-box}
@@ -270,7 +270,7 @@ const V={
 document.addEventListener('DOMContentLoaded',()=>{
  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
  ov=document.createElement('div');ov.id='tOv';document.body.appendChild(ov);
- const b=el('<button id="tBtn" type="button" aria-label="دخول المعلم">🔐 المعلم</button>');
+ const b=el('<button id="tBtn" type="button" aria-label="دخول المعلم">🔐</button>');
  b.onclick=()=>token?openPanel():openLogin();
  document.body.appendChild(b);
 });
