@@ -754,7 +754,7 @@ const smNow=()=>Date.now()+(window.SM_OFF||0);
 const hm=ms=>new Intl.DateTimeFormat('ar',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Jerusalem'}).format(new Date(ms));
 const dur=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':':'')+String(m).padStart(h?2:1,'0')+':'+String(x).padStart(2,'0')};
 const chalState=q=>{const n=smNow();return n<q.op?'soon':(n<q.cl?'live':'over')};
-const chalTop=q=>{if(!q.op||!q.cl)return false;const st=chalState(q);return st==='live'||(st==='soon'&&q.op-smNow()<3*864e5)};
+const chalTop=q=>{if(!q.op||!q.cl)return false;const st=chalState(q);return st==='live'||(st==='soon'&&q.op-smNow()<3*864e5)||(st==='over'&&isExamQ(q))};
 window.SM_X={secs:()=>SECS,bySec:id=>bySec(id),chalTop:q=>chalTop(q)};
 const syncHonor=()=>{const h=$('#honor');if(!h)return;const top=$('#chalTop');h.hidden=!(h.dataset.ok==='1'&&(!top||top.hidden))};
 const isExamQ=q=>/مقين/.test((q.ch||'')+' '+(q.t||''));
